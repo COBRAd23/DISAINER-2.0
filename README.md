@@ -1,25 +1,25 @@
-# DISAINER — personal brand website
+# DISAINER — sitio web de marca personal
 
-Spanish (es-AR) public website for Agustín González Lartigue. TanStack Start renders public page content on the server, with real anchor navigation. No backend, authentication, scroll library or animated hero is included.
+Sitio público en español (es-AR) de Agustín González Lartigue, diseñador gráfico y desarrollador web. Hecho con TanStack Start: el contenido de cada página sale renderizado desde el servidor y la navegación usa links reales. No tiene backend, autenticación, librería de scroll ni hero animado.
 
-## Pages
+## Páginas
 
-- `/`: home
-- `/servicios`: service overview
+- `/`: inicio
+- `/servicios`: resumen de servicios
 - `/servicios/diseno-grafico`, `/servicios/branding`, `/servicios/diseno-web`
-- `/trabajos`: nine-project portfolio
-- `/trabajos/{slug}`: case detail pages for every project below
-- `/contacto`: WhatsApp, Instagram, email placeholder and service areas
+- `/trabajos`: portfolio de nueve proyectos
+- `/trabajos/{slug}`: página de detalle de cada proyecto de la tabla de abajo
+- `/contacto`: WhatsApp, Instagram, email de muestra y zonas de servicio
 
-## Replace sample content
+## Reemplazar el contenido de muestra
 
-Project descriptions, service details, FAQs and editorial prose are sample copy, labelled in the website. Confirm all project services and descriptions before publishing. Replace `tu-email@ejemplo.com` with the real email; the sample email is intentionally not a live email link. Availability copy also needs confirmation before launch. No project results, client testimonials or performance claims have been invented.
+Las descripciones de proyectos, el detalle de servicios, las preguntas frecuentes y los textos editoriales son de muestra y están rotulados en el sitio. Antes de publicar hay que confirmar los servicios y la descripción de cada proyecto, reemplazar `tu-email@ejemplo.com` por el email real (el de muestra no es un link activo a propósito) y confirmar el texto de disponibilidad. No se inventaron resultados, testimonios de clientes ni datos de rendimiento.
 
-## Image handoff
+## Imágenes
 
-Replace the neutral local WebP sample files in `public/images/` with final project imagery. Keep filenames and 1200 × 900 dimensions (4:3); optimize WebP files before replacing them. The cover appears in the portfolio; cover, 01 and 02 form each project gallery. Update the Spanish image descriptions to describe the actual images and remove sample labels when final content is supplied.
+Reemplazar los archivos WebP neutros de `public/images/` por las imágenes finales. Mantener los nombres y la proporción 4:3 (1200 × 900 px), y optimizar cada WebP antes de subirlo. La portada se ve en el portfolio; portada, 01 y 02 forman la galería de cada proyecto. Al cargar las imágenes reales, actualizar las descripciones (`alt`) en español para que describan lo que se ve, y sacar los rótulos de muestra.
 
-| Project | Cover | Gallery 1 | Gallery 2 |
+| Proyecto | Portada | Galería 1 | Galería 2 |
 |---|---|---|---|
 | Ales | `ales-cover.webp` | `ales-01.webp` | `ales-02.webp` |
 | DAAB | `daab-cover.webp` | `daab-01.webp` | `daab-02.webp` |
@@ -31,16 +31,29 @@ Replace the neutral local WebP sample files in `public/images/` with final proje
 | Queseamasa | `queseamasa-cover.webp` | `queseamasa-01.webp` | `queseamasa-02.webp` |
 | Wonder | `wonder-cover.webp` | `wonder-01.webp` | `wonder-02.webp` |
 
-## Theme
+## Tema
 
-Edit semantic variables in `src/styles.css`: `--bg`, `--fg`, `--gold`, `--muted`, and `--muted-foreground`. Colors use OKLCH equivalents of the brief's hex values. Display typography is Barlow Condensed; body typography is Inter. Fonts are loaded via root head links, never remote CSS imports. Native scroll; desktop-only pointer-follow imagery; touch images remain visible; reduced-motion settings disable the effect.
+Las variables de color están en `src/styles.css`: `--bg`, `--fg`, `--gold`, `--muted` y `--muted-foreground`. Los colores usan equivalentes OKLCH de los hex originales. La tipografía de títulos es Barlow Condensed y la de texto es Inter, cargadas desde los links del head de la ruta raíz, nunca con imports de CSS remotos. El scroll es nativo, la imagen que sigue al puntero es solo para escritorio, en pantallas táctiles las imágenes quedan visibles y con `prefers-reduced-motion` el efecto se desactiva.
 
-## Search setup and domain status
+## SEO
 
-Every public page has its own title, description, canonical, Open Graph and Twitter card metadata. Inner pages include BreadcrumbList JSON-LD. Home includes ProfessionalService JSON-LD with the requested `https://iamdisainer.com` URL, Instagram and seven service areas; no street address. Canonicals and Open Graph page URLs remain relative until a public domain is confirmed. Share-image metadata is intentionally omitted for local sample imagery.
+- **Metadatos:** cada página define título, descripción, canonical, Open Graph y Twitter Card con `pageHead()`, en `src/lib/site-seo.ts`. El dominio está en la constante `SITE_URL` (`https://iamdisainer.com`) y todas las URLs salen absolutas.
+- **Imagen para compartir:** crear `public/og-image.jpg` (1200 × 630) y pasar `OG_IMAGE_READY` a `true` en `src/lib/site-seo.ts`. Mientras esté en `false`, no se emiten `og:image` ni `twitter:image`.
+- **Datos estructurados:** las páginas internas llevan BreadcrumbList. El inicio lleva ProfessionalService con la URL, Instagram y siete zonas de servicio, sin dirección postal.
+- **H1 del inicio:** muestra "DISAINER." en grande y suma, oculto visualmente, el texto "Diseñador gráfico, branding y diseño web en Zárate".
+- **Sitemap y robots:** `public/sitemap.xml` es un archivo fijo con todas las páginas, incluidas las nueve de proyectos. Al agregar o quitar una página o un proyecto hay que actualizarlo a mano. `public/robots.txt` permite todos los rastreadores e incluye la línea `Sitemap:`.
+- **Antes de enviar el sitemap a Search Console:** publicar el sitio nuevo en el dominio, porque hoy `iamdisainer.com` todavía muestra la web anterior.
 
-`public/robots.txt` already allows all crawlers; existing user-agent blocks are preserved. **Sitemap installation and its robots directive are pending** because the project has no confirmed public URL; the final-address question was skipped. Do not substitute a preview domain. Once the public domain is confirmed, use Lovable's prescribed router-derived sitemap recipe, include all nine concrete case URLs, exclude not-found pages, and omit `lastmod` unless authoritative page-specific content timestamps exist. Publish after final domain and content changes.
+## Desarrollo
 
-## Development
+```
+npm install
+npm run dev      # servidor local en http://localhost:8080
+npm run test     # tests
+npm run build    # build de producción (salida en .output)
+npm run preview  # probar el build localmente
+```
 
-Use `bun install`, `bun run dev` and `bun run test`.
+El build genera una salida para Cloudflare (preset `cloudflare-module`). El lugar donde se aloja el sitio todavía está por definir.
+
+Las carpetas `.output`, `.wrangler`, `.tanstack` y `node_modules` no se suben a git. `src/routeTree.gen.ts` lo regenera solo el servidor de desarrollo: no editarlo a mano.
