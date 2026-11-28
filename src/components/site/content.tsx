@@ -7,9 +7,22 @@ import {
   whatsapp,
   process,
   serviceFaqs,
+  showSampleNotes,
   type Project,
   type Service,
 } from "@/lib/site-data";
+
+function coverAlt(project: Project) {
+  return showSampleNotes
+    ? `Imagen de muestra para la identidad visual de ${project.name}`
+    : `Identidad visual de ${project.name}`;
+}
+
+function rowAlt(project: Project) {
+  return showSampleNotes
+    ? `Muestra de identidad de marca de ${project.name}`
+    : `Identidad de marca de ${project.name}`;
+}
 
 export function WhatsAppButton({ label = "Hablemos de tu proyecto" }: { label?: string }) {
   return (
@@ -47,6 +60,7 @@ export function Breadcrumbs({ items }: { items: { name: string; href?: string }[
   );
 }
 export function SampleNote({ images = false }: { images?: boolean }) {
+  if (!showSampleNotes) return null;
   return (
     <p className="sample-note">
       {images
@@ -122,7 +136,7 @@ export function ProjectCard({
     <a href={`/trabajos/${project.slug}`} className="project-card">
       <img
         src={`/images/${project.slug}-cover.webp`}
-        alt={`Imagen de muestra para la identidad visual de ${project.name}`}
+        alt={coverAlt(project)}
         width={1200}
         height={900}
         loading={first ? "eager" : "lazy"}
@@ -167,7 +181,7 @@ export function FeaturedWorks() {
           <img
             className="work-image"
             src={`/images/${project.slug}-cover.webp`}
-            alt={`Muestra de identidad de marca de ${project.name}`}
+            alt={rowAlt(project)}
             width={1200}
             height={900}
             loading={i === 0 ? "eager" : "lazy"}

@@ -9,6 +9,25 @@ export const areas = [
   "Rosario",
   "La Plata",
 ];
+
+// Mientras sea true, el sitio muestra los rótulos "de muestra" y los textos alternativos
+// de imágenes de muestra. Pasalo a false cuando estén cargados los textos de los
+// proyectos y las imágenes finales.
+export const showSampleNotes = true;
+
+// Valores orientativos "desde", en pesos argentinos. Cuando cambien los precios,
+// actualizar estos valores y la fecha.
+export const PRICES_AS_OF = "noviembre de 2026";
+export const priceFrom = {
+  piece: "$25.000",
+  brochure: "$85.000",
+  packaging: "$120.000",
+  brandingEssential: "$650.000",
+  brandingSystem: "$750.000",
+  landing: "$950.000",
+  website: "$1.650.000",
+};
+
 export const projects = [
   {
     slug: "ales",
@@ -85,6 +104,8 @@ export const services = [
       "Archivos listos para producción",
     ],
     related: ["daab", "laurel", "hierro-negro"],
+    priceQuestion: "¿Cuánto cuesta un trabajo de diseño gráfico?",
+    priceAnswer: `Depende de la pieza. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: un flyer o post individual arranca desde ${priceFrom.piece}, un brochure o catálogo de hasta 4 carillas desde ${priceFrom.brochure} y un packaging desde ${priceFrom.packaging}. Para varias piezas o un proyecto más grande, armamos una propuesta a medida.`,
   },
   {
     slug: "branding",
@@ -104,6 +125,8 @@ export const services = [
       "Manual de identidad",
     ],
     related: ["ales", "kamala", "queseamasa"],
+    priceQuestion: "¿Cuánto cuesta un branding o una identidad de marca?",
+    priceAnswer: `Depende de cuánto necesite tu marca. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: una identidad esencial (logo, paleta, tipografías y guía básica) va desde ${priceFrom.brandingEssential}, y un sistema completo con manual y papelería desde ${priceFrom.brandingSystem}. Los proyectos más amplios se presupuestan a medida.`,
   },
   {
     slug: "diseno-web",
@@ -123,6 +146,8 @@ export const services = [
       "Publicación y puesta en marcha",
     ],
     related: ["mucamo", "nico", "wonder"],
+    priceQuestion: "¿Cuánto cuesta una página web?",
+    priceAnswer: `Depende del alcance. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: una landing page desde ${priceFrom.landing} y un sitio institucional de hasta 6 páginas desde ${priceFrom.website}. Los desarrollos más complejos se presupuestan a medida.`,
   },
 ];
 export type Service = (typeof services)[number];
@@ -139,8 +164,7 @@ export const homeFaqs = [
   },
   {
     question: "¿Cuánto cuesta un proyecto?",
-    answer:
-      "Cada proyecto tiene su alcance. Contame qué necesitás por WhatsApp y armamos una propuesta a medida, con entregables y tiempos claros.",
+    answer: `Depende del alcance. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: una identidad de marca arranca desde ${priceFrom.brandingEssential}, un sitio web desde ${priceFrom.landing} y una pieza de diseño gráfico desde ${priceFrom.piece}. Contame qué necesitás por WhatsApp y armamos una propuesta a medida, con entregables y tiempos claros.`,
   },
   {
     question: "¿Cómo empezamos?",
@@ -157,9 +181,8 @@ export const process = [
 export function serviceFaqs(service: Service) {
   return [
     {
-      question: `¿Qué incluye el servicio de ${service.name.toLowerCase()}?`,
-      answer:
-        "Los entregables se definen en la propuesta según lo que tu marca necesita. La lista de esta página es orientativa, no un paquete cerrado.",
+      question: service.priceQuestion,
+      answer: service.priceAnswer,
     },
     {
       question: "¿Cuánto tiempo lleva?",
