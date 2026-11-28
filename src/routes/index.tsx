@@ -11,7 +11,7 @@ import {
   WhatsAppButton,
 } from "@/components/site/content";
 import { areas, homeFaqs, instagram } from "@/lib/site-data";
-import { pageHead } from "@/lib/site-seo";
+import { pageHead, SITE_URL } from "@/lib/site-seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "ProfessionalService",
           name: "DISAINER",
-          url: "https://iamdisainer.com",
+          url: SITE_URL,
           sameAs: [instagram],
           description:
             "Diseño gráfico, branding y desarrollo web por Agustín González Lartigue, desde Zárate, Buenos Aires, Argentina.",
@@ -49,6 +49,7 @@ function Home() {
         </div>
         <h1 className="wordmark">
           DISAINER<span aria-hidden="true">.</span>
+          <span className="sr-only"> — Diseñador gráfico, branding y diseño web en Zárate</span>
         </h1>
         <div className="hero-bottom">
           <p className="hero-description">

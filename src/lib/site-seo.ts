@@ -1,9 +1,22 @@
+export const SITE_URL = "https://iamdisainer.com";
+
+// Poné esto en true cuando exista public/og-image.jpg (1200 x 630)
+const OG_IMAGE_READY: boolean = false;
+const OG_IMAGE_PATH = "/og-image.jpg";
+
+export function absoluteUrl(path: string) {
+  if (/^https?:\/\//.test(path)) return path;
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 export function pageHead(
   title: string,
   description: string,
   path: string,
   crumbs: { name: string; path: string }[] = [],
 ) {
+  const url = absoluteUrl(path);
+
   return {
     meta: [
       { title },
@@ -11,10 +24,19 @@ export function pageHead(
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: path },
+      { property: "og:url", content: url },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(OG_IMAGE_READY
+        ? [
+            { property: "og:image", content: absoluteUrl(OG_IMAGE_PATH) },
+            { property: "og:image:width", content: "1200" },
+            { property: "og:image:height", content: "630" },
+            { property: "og:image:alt", content: title },
+            { name: "twitter:image", content: absoluteUrl(OG_IMAGE_PATH) },
+          ]
+        : []),
     ],
-    links: [{ rel: "canonical", href: path }],
+    links: [{ rel: "canonical", href: url }],
     scripts: crumbs.length
       ? [
           {
@@ -26,7 +48,7 @@ export function pageHead(
                 "@type": "ListItem",
                 position: i + 1,
                 name: crumb.name,
-                item: crumb.path,
+                item: absoluteUrl(crumb.path),
               })),
             }),
           },
