@@ -43,4 +43,4 @@ Every public page has its own title, description, canonical, Open Graph and Twit
 
 ## Development
 
-Use `bun install`, `bun run dev` and `bun run test`. Lovable runs the build and typecheck automatically.
+Use `bun install`, `bun run dev` and `bun run test`.
