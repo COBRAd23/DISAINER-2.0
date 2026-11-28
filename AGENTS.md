@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Website architecture
+- Keep public content in browser-safe shared data with TanStack SSR routes; this returns complete content without a backend dependency.
+- Use shared site components and semantic CSS tokens for all public pages; this keeps navigation, typography, and contact links consistent.
+- Use actual anchor destinations for public navigation and keep project imagery as replaceable local WebP files; this supports no-JavaScript access and the requested asset handoff.
+- Do not invent project outcomes or testimonials; label editorial sample content and sample imagery until real material is supplied.

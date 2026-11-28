@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as ServiciosRouteImport } from './routes/servicios'
+import { Route as TrabajosRouteImport } from './routes/trabajos'
+import { Route as ServiciosBrandingRouteImport } from './routes/servicios_.branding'
+import { Route as ServiciosDisenoGraficoRouteImport } from './routes/servicios_.diseno-grafico'
+import { Route as ServiciosDisenoWebRouteImport } from './routes/servicios_.diseno-web'
+import { Route as TrabajosSlugRouteImport } from './routes/trabajos_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiciosRoute = ServiciosRouteImport.update({
+  id: '/servicios',
+  path: '/servicios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrabajosRoute = TrabajosRouteImport.update({
+  id: '/trabajos',
+  path: '/trabajos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiciosBrandingRoute = ServiciosBrandingRouteImport.update({
+  id: '/servicios_/branding',
+  path: '/servicios/branding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiciosDisenoGraficoRoute = ServiciosDisenoGraficoRouteImport.update({
+  id: '/servicios_/diseno-grafico',
+  path: '/servicios/diseno-grafico',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServiciosDisenoWebRoute = ServiciosDisenoWebRouteImport.update({
+  id: '/servicios_/diseno-web',
+  path: '/servicios/diseno-web',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrabajosSlugRoute = TrabajosSlugRouteImport.update({
+  id: '/trabajos_/$slug',
+  path: '/trabajos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/servicios': typeof ServiciosRoute
+  '/trabajos': typeof TrabajosRoute
+  '/servicios/branding': typeof ServiciosBrandingRoute
+  '/servicios/diseno-grafico': typeof ServiciosDisenoGraficoRoute
+  '/servicios/diseno-web': typeof ServiciosDisenoWebRoute
+  '/trabajos/$slug': typeof TrabajosSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/servicios': typeof ServiciosRoute
+  '/trabajos': typeof TrabajosRoute
+  '/servicios/branding': typeof ServiciosBrandingRoute
+  '/servicios/diseno-grafico': typeof ServiciosDisenoGraficoRoute
+  '/servicios/diseno-web': typeof ServiciosDisenoWebRoute
+  '/trabajos/$slug': typeof TrabajosSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/contacto': typeof ContactoRoute
+  '/servicios': typeof ServiciosRoute
+  '/trabajos': typeof TrabajosRoute
+  '/servicios_/branding': typeof ServiciosBrandingRoute
+  '/servicios_/diseno-grafico': typeof ServiciosDisenoGraficoRoute
+  '/servicios_/diseno-web': typeof ServiciosDisenoWebRoute
+  '/trabajos_/$slug': typeof TrabajosSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/contacto'
+    | '/servicios'
+    | '/trabajos'
+    | '/servicios/branding'
+    | '/servicios/diseno-grafico'
+    | '/servicios/diseno-web'
+    | '/trabajos/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/contacto'
+    | '/servicios'
+    | '/trabajos'
+    | '/servicios/branding'
+    | '/servicios/diseno-grafico'
+    | '/servicios/diseno-web'
+    | '/trabajos/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/contacto'
+    | '/servicios'
+    | '/trabajos'
+    | '/servicios_/branding'
+    | '/servicios_/diseno-grafico'
+    | '/servicios_/diseno-web'
+    | '/trabajos_/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ContactoRoute: typeof ContactoRoute
+  ServiciosRoute: typeof ServiciosRoute
+  TrabajosRoute: typeof TrabajosRoute
+  ServiciosBrandingRoute: typeof ServiciosBrandingRoute
+  ServiciosDisenoGraficoRoute: typeof ServiciosDisenoGraficoRoute
+  ServiciosDisenoWebRoute: typeof ServiciosDisenoWebRoute
+  TrabajosSlugRoute: typeof TrabajosSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servicios': {
+      id: '/servicios'
+      path: '/servicios'
+      fullPath: '/servicios'
+      preLoaderRoute: typeof ServiciosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trabajos': {
+      id: '/trabajos'
+      path: '/trabajos'
+      fullPath: '/trabajos'
+      preLoaderRoute: typeof TrabajosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servicios_/branding': {
+      id: '/servicios_/branding'
+      path: '/servicios/branding'
+      fullPath: '/servicios/branding'
+      preLoaderRoute: typeof ServiciosBrandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servicios_/diseno-grafico': {
+      id: '/servicios_/diseno-grafico'
+      path: '/servicios/diseno-grafico'
+      fullPath: '/servicios/diseno-grafico'
+      preLoaderRoute: typeof ServiciosDisenoGraficoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servicios_/diseno-web': {
+      id: '/servicios_/diseno-web'
+      path: '/servicios/diseno-web'
+      fullPath: '/servicios/diseno-web'
+      preLoaderRoute: typeof ServiciosDisenoWebRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trabajos_/$slug': {
+      id: '/trabajos_/$slug'
+      path: '/trabajos/$slug'
+      fullPath: '/trabajos/$slug'
+      preLoaderRoute: typeof TrabajosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ContactoRoute: ContactoRoute,
+  ServiciosRoute: ServiciosRoute,
+  TrabajosRoute: TrabajosRoute,
+  ServiciosBrandingRoute: ServiciosBrandingRoute,
+  ServiciosDisenoGraficoRoute: ServiciosDisenoGraficoRoute,
+  ServiciosDisenoWebRoute: ServiciosDisenoWebRoute,
+  TrabajosSlugRoute: TrabajosSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
