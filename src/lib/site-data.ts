@@ -11,77 +11,257 @@ export const areas = [
 ];
 
 // Mientras sea true, el sitio muestra los rótulos "de muestra" y los textos alternativos
-// de imágenes de muestra. Pasalo a false cuando estén cargados los textos de los
-// proyectos y las imágenes finales.
+// de imágenes de muestra. Pasalo a false cuando estén cargadas las imágenes finales.
 export const showSampleNotes = true;
-
-// Valores orientativos "desde", en pesos argentinos. Cuando cambien los precios,
-// actualizar estos valores y la fecha.
-export const PRICES_AS_OF = "noviembre de 2026";
-export const priceFrom = {
-  piece: "$25.000",
-  brochure: "$85.000",
-  packaging: "$120.000",
-  brandingEssential: "$650.000",
-  brandingSystem: "$750.000",
-  landing: "$950.000",
-  website: "$1.650.000",
-};
 
 export const projects = [
   {
     slug: "ales",
     name: "Ales",
-    category: "Identidad visual · Branding",
-    description: "Una identidad que encuentra su propia voz.",
+    title: "ALES Restaurant",
+    category: "Identidad · Branding",
+    description: "Identidad visual integral para un restaurante de alta cocina.",
+    metaDescription:
+      "Branding e identidad visual para ALES Restaurant: logotipo, tipografía, paleta, menús, cartelería y redes. Diseño estratégico de Agustín González Lartigue.",
+    overview: [
+      "La identidad de ALĒS se centró en capturar la esencia de una cocina auténtica y de autor. El nombre nace de la unión de los nombres de sus dueños, Alejandro y Esteban, y le da al proyecto un alma personal desde el origen.",
+      "El desafío fue crear una marca que conviviera con texturas industriales, como el ladrillo a la vista, y con la calidez del fuego. Para lograrlo diseñé una tipografía condensada y elegante, con un detalle distintivo en la “Ē”. La paleta de tonos terrosos, terracota y crema evoca los ingredientes naturales y el ambiente acogedor del restaurante.",
+      "El resultado es una marca de autor que equilibra la robustez industrial con la sofisticación culinaria, pensada para perdurar y destacar en un mercado competitivo.",
+    ],
+    included: [
+      "Diseño de logotipo principal e isotipo",
+      "Paleta de colores y selección tipográfica",
+      "Construcción del universo visual de la marca",
+      "Aplicaciones en redes sociales",
+      "Diseño de experiencia",
+      "Packaging con estilo",
+      "Diseño de página web / e-commerce",
+    ],
+    testimonial: {
+      quote:
+        "Excelente profesional. Logró una estética de vanguardia que potenció nuestra marca de inmediato.",
+      author: "Esteban Cerezo",
+      role: "Dueño",
+    },
   },
   {
     slug: "daab",
     name: "DAAB",
-    category: "Branding · Diseño gráfico",
-    description: "Carácter, estructura y una marca sin vueltas.",
+    title: "DAAB — Dance and Art Bubble",
+    category: "Identidad · Branding",
+    description: "Marca disruptiva para eventos en CABA. Estética 3D y conceptos orgánicos.",
+    metaDescription:
+      "Branding e identidad visual para DAAB (Dance and Art Bubble): logotipo, redes, flyers, entradas, remeras y papelería. Diseño de Agustín González Lartigue.",
+    overview: [
+      "Desarrollo completo de la identidad visual y el branding de DAAB (Dance and Art Bubble), un concepto que fusiona la danza y el arte visual en un espacio creativo y dinámico. El objetivo fue crear una marca que transmitiera movimiento, creatividad, fluidez y una sensación de comunidad contemporánea.",
+      "La palabra “Bubble” sugiere un espacio seguro, inmersivo y experimental, donde la danza y el arte conviven y se inspiran mutuamente. El logotipo captura la esencia del movimiento con una tipografía y una composición modernas y audaces, y la paleta de colores vibrantes, como el rosa intenso o el magenta, refuerza esa energía.",
+    ],
+    included: [
+      "Diseño de logotipo principal e isotipo",
+      "Paleta de colores y selección tipográfica",
+      "Construcción del universo visual de la marca",
+      "Variantes de uso",
+      "Packaging con estilo",
+      "Aplicaciones en redes sociales",
+      "Flyers, entradas, remeras, calcos, folletos y afiches",
+    ],
+    testimonial: {
+      quote:
+        "Excelente visión y ejecución. El trabajo de Agustín elevó nuestra comunicación visual con resultados que impactan.",
+      author: "Ann Conturbi",
+      role: "Organizadora",
+    },
   },
   {
     slug: "hierro-negro",
     name: "Hierro Negro",
-    category: "Identidad visual · Dirección de arte",
-    description: "Una marca con fuerza desde el primer trazo.",
+    title: "Hierro Negro",
+    category: "Identidad · Branding",
+    description:
+      "Identidad para un taller de herrería artesanal: la fuerza del material y la precisión del oficio.",
+    metaDescription:
+      "Identidad visual para Hierro Negro, taller de herrería artesanal: logotipo, redes, flyers, remeras, calcos y gráfica vehicular. Diseño de Agustín González Lartigue.",
+    overview: [
+      "Identidad visual para un taller de herrería artesanal, con una estética fuerte, moderna y de carácter urbano. El objetivo fue construir una imagen sólida y distintiva, capaz de transmitir potencia, estilo y personalidad con una propuesta gráfica contundente.",
+      "La identidad se basa en un logotipo de líneas firmes y tipografía bold, con una paleta en negro, blanco y acentos naranjas y metálicos. El sistema se completa con patrones geométricos, composiciones dinámicas y mockups que muestran la marca aplicada en soportes digitales y físicos, pensado para destacar en el sector de la arquitectura y la decoración.",
+    ],
+    included: [
+      "Diseño de logotipo principal e isotipo",
+      "Paleta de colores y selección tipográfica",
+      "Construcción del universo visual de la marca",
+      "Aplicaciones en redes sociales",
+      "Mockups de packaging, etiquetas y piezas promocionales",
+      "Flyers, remeras, calcos y gráfica vehicular",
+    ],
+    testimonial: {
+      quote:
+        "Transferencia fluida, diseño, conceptos claros y el equipo realmente comprendió a nuestros deseos.",
+      author: "Marcos Montero",
+      role: "Dueño",
+    },
   },
   {
     slug: "kamala",
     name: "Kamala",
-    category: "Branding · Packaging",
-    description: "Una identidad pensada para conectar.",
+    title: "Kamala Casa de Té",
+    category: "Branding 360°",
+    description: "Branding 360° para una casa de té: packaging, redes y plataformas digitales.",
+    metaDescription:
+      "Branding 360° para Kamala Casa de Té: identidad visual, packaging, menús, códigos QR, cartelería y redes. Diseño de Agustín González Lartigue.",
+    overview: [
+      "El desafío fue crear una identidad que capturara la esencia natural y acogedora del mundo del té, con una impronta visual contemporánea. Acompañé a su dueña, Ana Paula, en un proceso integral de consultoría para traducir sus valores en un sistema visual coherente, con una paleta orgánica que evoca la frescura de la tierra y la calidez del ritual del té.",
+      "El trabajo fue desde el diseño tipográfico personalizado y la arquitectura de marca hasta las aplicaciones en packaging y entornos digitales. El resultado es una comunicación sólida y adaptable que resolvió las necesidades operativas de la marca y le permite conectar con su comunidad de “Tea Lovers”.",
+    ],
+    included: [
+      "Identidad visual",
+      "Paleta de colores",
+      "Construcción del universo visual de la marca",
+      "Aplicaciones en redes sociales",
+      "Packaging con estilo",
+      "Flyers, menús, códigos QR, carteles y vinilos",
+    ],
+    testimonial: {
+      quote:
+        "Agustín logró plasmar la esencia de Kamala con una sensibilidad única. Un diseño impecable que transmite exactamente lo que somos.",
+      author: "Ana Paula",
+      role: "Dueña",
+    },
   },
   {
     slug: "laurel",
     name: "Laurel",
-    category: "Identidad visual · Diseño gráfico",
-    description: "Diseño que deja una huella propia.",
+    title: "Laurel Zapatos",
+    category: "Identidad · Branding",
+    description: "Identidad para una marca de calzado de autor: minimalista y de lujo accesible.",
+    metaDescription:
+      "Branding e identidad visual para Laurel Zapatos, marca de calzado de autor: logotipo, paleta, redes y packaging. Diseño de Agustín González Lartigue.",
+    overview: [
+      "El concepto de Laurel Zapatos nace de la necesidad de transmitir éxito, calidad y un estilo atemporal. Desarrollé una identidad basada en el símbolo de la corona de laurel, un ícono universal de distinción, adaptado con un diseño minimalista y moderno.",
+      "La paleta fue una pieza clave: verdes profundos y tonos tierra y ocre, que conectan con el origen botánico del nombre y evocan la nobleza del cuero y la sofisticación del calzado artesanal. Mi trabajo consistió en unificar la visión del dueño para crear una marca coherente y fácilmente reconocible, posicionada en el segmento del lujo accesible.",
+    ],
+    included: [
+      "Diseño de logotipo principal e isotipo",
+      "Paleta de colores y selección tipográfica",
+      "Construcción del universo visual de la marca",
+      "Aplicaciones en redes sociales",
+      "Mockups de packaging, etiquetas y piezas promocionales",
+    ],
+    testimonial: {
+      quote:
+        "Diseño con estilo y precisión; Agustín entendió perfectamente lo que Laurel necesitaba para destacar.",
+      author: "Mariana",
+      role: "Dueña",
+    },
   },
   {
     slug: "mucamo",
-    name: "Mucamo",
-    category: "Branding · Diseño web",
-    description: "Una presencia de marca en cada detalle.",
+    name: "El Nuevo Mucamo",
+    title: "El Nuevo Mucamo",
+    category: "Identidad · Re-branding",
+    description: "Identidad para productos de limpieza, con paleta de alto contraste.",
+    metaDescription:
+      "Rebranding e identidad visual para El Nuevo Mucamo, productos de limpieza: logo, packaging, gráfica vehicular y cartelería. Diseño de Agustín González Lartigue.",
+    overview: [
+      "Proyecto de identidad visual para una marca de productos de limpieza, con una estética moderna, limpia y altamente reconocible. El objetivo fue crear una imagen fresca y profesional que transmitiera confianza, eficacia y cercanía con el usuario final.",
+      "El desarrollo incluyó el rediseño del logo principal, variantes de uso, paleta cromática, tipografías y un sistema visual aplicado a distintas piezas. Trabajé con Adobe Illustrator y Adobe Photoshop, cuidando cada detalle para lograr una identidad sólida, versátil y coherente en todos los formatos, con un enfoque minimalista y contemporáneo.",
+    ],
+    included: [
+      "Identidad visual: rediseño del logo",
+      "Paleta de colores",
+      "Construcción del universo visual de la marca",
+      "Aplicaciones en redes sociales",
+      "Packaging con estilo",
+      "Gráfica vehicular y cartelería comercial",
+    ],
+    testimonial: {
+      quote:
+        "Agustín logró una identidad que transmite confianza y modernidad. El rediseño de El Nuevo Mucamo fue un éxito total.",
+      author: "Laura",
+      role: "Dueña",
+    },
   },
   {
     slug: "nico",
-    name: "Nico",
-    category: "Identidad visual · Diseño web",
-    description: "Una marca personal con una mirada distinta.",
+    name: "Nico Saya",
+    title: "Nico Saya — Bartender",
+    category: "Identidad · Marca personal",
+    description: "Marca personal para un bartender de coctelería de autor.",
+    metaDescription:
+      "Marca personal e identidad visual para Nico Saya, bartender de coctelería de autor: logotipo, paleta y aplicaciones. Diseño de Agustín González Lartigue.",
+    overview: [
+      "Desarrollar la marca de Nico Saya fue capturar la agilidad, el estilo y la personalidad de lo que pasa detrás de la barra, sumando la personalidad brillante, simpática y divertida de Nico. El concepto se centró en una identidad con alta visibilidad en entornos de baja iluminación, propia del mundo de la coctelería.",
+      "La elección del fucsia vibrante sobre un negro profundo busca romper con la estética clásica de bar y proyectar una imagen moderna, audaz y enérgica. Diseñé un sistema de marca de lectura rápida y dinámica, ideal para aplicaciones que van desde la indumentaria profesional hasta elementos de barra como los posavasos.",
+    ],
+    included: [
+      "Diseño de logotipo principal e isotipo",
+      "Paleta de colores y selección tipográfica",
+      "Construcción del universo visual de la marca",
+      "Variantes de uso",
+      "Packaging con estilo",
+      "Diseño de página web / e-commerce",
+    ],
+    testimonial: {
+      quote:
+        "Diseño impecable y profesionalismo. Captó la esencia de mi marca y la llevó al siguiente nivel.",
+      author: "Nico Saya",
+      role: "Bartender",
+    },
   },
   {
     slug: "queseamasa",
-    name: "Queseamasa",
-    category: "Branding · Packaging",
-    description: "Una identidad con ingredientes propios.",
+    name: "Que Sea Masa",
+    title: "Que Sea Masa",
+    category: "Identidad · Branding",
+    description: "Identidad para una panadería artesanal, con toque orgánico y comestible.",
+    metaDescription:
+      "Branding para Que Sea Masa, panadería artesanal: identidad visual, packaging, menús, cartelería, redes y web. Diseño de Agustín González Lartigue.",
+    overview: [
+      "El concepto central fue la autenticidad: del horno a la identidad visual. Desarrollé una identidad versátil, con una tipografía con personalidad y una paleta inspirada en la masa y el café. Mi rol fue asesorar al dueño para traducir su pasión por la panadería en una marca funcional.",
+      "El desafío no fue solo crear un logotipo, sino construir un ecosistema visual que comunicara frescura, calidad artesanal y cercanía. La paleta pasa de tonos crema a marrones tostados que estimulan el apetito.",
+    ],
+    included: [
+      "Identidad visual: un logo adaptable a distintos soportes",
+      "Paleta de colores",
+      "Construcción del universo visual de la marca",
+      "Aplicaciones en redes sociales",
+      "Packaging con estilo",
+      "Menús, afiches, cartelería y vinilos",
+      "Diseño de bordados y estampas",
+      "Diseño de página web / e-commerce",
+    ],
+    testimonial: {
+      quote:
+        "Un antes y un después para nuestra marca. Captó la esencia del negocio y la tradujo en un diseño impecable.",
+      author: "Horacio Musso",
+      role: "Dueño",
+    },
   },
   {
     slug: "wonder",
     name: "Wonder",
-    category: "Branding · Diseño web",
-    description: "Una marca que invita a mirar diferente.",
+    title: "Wonder English Institute",
+    category: "Identidad · Re-branding · Web",
+    description: "Identidad corporativa y web para un instituto de inglés.",
+    metaDescription:
+      "Identidad corporativa y web para Wonder English Institute: logotipo, paleta, redes y diseño de sitio. Diseño de Agustín González Lartigue.",
+    overview: [
+      "Claridad y tecnología al servicio de la educación. Para Wonder English Institute desarrollé una identidad visual integral que proyecta una imagen de vanguardia educativa, y un ecosistema digital amigable que refleja su metodología de enseñanza moderna.",
+      "El objetivo fue facilitar el acceso a la información académica con una interfaz limpia y estructurada, para que padres y alumnos naveguen con fluidez por los distintos niveles. La paleta de azules vibrantes y celestes, que en lo educativo simbolizan inteligencia, calma y tecnología, ayuda a segmentar visualmente los niveles, desde Beginners hasta Maestría.",
+    ],
+    included: [
+      "Diseño de logotipo principal e isotipo",
+      "Paleta de colores y selección tipográfica",
+      "Construcción del universo visual de la marca",
+      "Aplicaciones en redes sociales",
+      "Mockups de packaging, etiquetas y piezas promocionales",
+      "Diseño de página web / e-commerce",
+    ],
+    testimonial: {
+      quote:
+        "Un aliado estratégico clave. Su trabajo capturó nuestra esencia con una modernidad y claridad asombrosas.",
+      author: "Ana Clara Flores Arrieta",
+      role: "Fundadora",
+    },
   },
 ];
 export type Project = (typeof projects)[number];
@@ -96,16 +276,14 @@ export const services = [
     intro:
       "Tu marca tiene algo para decir. Hagamos que se vea. Diseño gráfico para negocios de Zárate, Buenos Aires y donde estés.",
     included: [
-      "Diseño de piezas digitales",
-      "Papelería y material institucional",
-      "Diseño editorial",
       "Gráfica para redes sociales",
+      "Flyers, afiches y folletos",
+      "Papelería y material institucional",
       "Packaging y etiquetas",
+      "Gráfica vehicular y cartelería",
       "Archivos listos para producción",
     ],
-    related: ["daab", "laurel", "hierro-negro"],
-    priceQuestion: "¿Cuánto cuesta un trabajo de diseño gráfico?",
-    priceAnswer: `Depende de la pieza. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: un flyer o post individual arranca desde ${priceFrom.piece}, un brochure o catálogo de hasta 4 carillas desde ${priceFrom.brochure} y un packaging desde ${priceFrom.packaging}. Para varias piezas o un proyecto más grande, armamos una propuesta a medida.`,
+    related: ["daab", "mucamo", "hierro-negro"],
   },
   {
     slug: "branding",
@@ -117,16 +295,14 @@ export const services = [
     intro:
       "Una buena marca no pasa desapercibida. Construyamos una identidad que tenga sentido, carácter y un lugar propio.",
     included: [
-      "Concepto y dirección de marca",
-      "Diseño de logotipo",
-      "Sistema de identidad visual",
+      "Posicionamiento, audiencia y personalidad de marca",
+      "Concepto creativo y dirección visual",
+      "Diseño de logotipo e isotipo",
       "Paleta cromática y tipografías",
-      "Aplicaciones de marca",
+      "Sistema de identidad y aplicaciones de marca",
       "Manual de identidad",
     ],
-    related: ["ales", "kamala", "queseamasa"],
-    priceQuestion: "¿Cuánto cuesta un branding o una identidad de marca?",
-    priceAnswer: `Depende de cuánto necesite tu marca. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: una identidad esencial (logo, paleta, tipografías y guía básica) va desde ${priceFrom.brandingEssential}, y un sistema completo con manual y papelería desde ${priceFrom.brandingSystem}. Los proyectos más amplios se presupuestan a medida.`,
+    related: ["kamala", "laurel", "nico"],
   },
   {
     slug: "diseno-web",
@@ -139,60 +315,76 @@ export const services = [
       "Tu sitio tiene que hacer más que verse bien. Diseño y desarrollo web para que tu negocio tenga una presencia clara, rápida y fácil de encontrar.",
     included: [
       "Diseño a medida",
-      "Adaptación a celulares",
-      "Desarrollo del sitio",
+      "Desarrollo front-end y adaptación a celulares",
+      "Optimización de performance",
       "SEO técnico inicial",
-      "Integración con WhatsApp",
-      "Publicación y puesta en marcha",
+      "Integración con CMS, formularios y WhatsApp",
+      "Publicación y puesta online",
     ],
-    related: ["mucamo", "nico", "wonder"],
-    priceQuestion: "¿Cuánto cuesta una página web?",
-    priceAnswer: `Depende del alcance. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: una landing page desde ${priceFrom.landing} y un sitio institucional de hasta 6 páginas desde ${priceFrom.website}. Los desarrollos más complejos se presupuestan a medida.`,
+    related: ["wonder", "queseamasa", "ales"],
   },
 ];
 export type Service = (typeof services)[number];
-export const homeFaqs = [
-  {
-    question: "¿Trabajás solo en Zárate?",
+
+// Preguntas frecuentes (tomadas de la web anterior de DISAINER).
+const faqs = {
+  proceso: {
+    question: "¿Cómo es el proceso de trabajo una vez que contrato el servicio?",
     answer:
-      "No. Estoy en Zárate, pero trabajo de forma remota con marcas de Buenos Aires y de cualquier lugar. Lo importante es el proyecto, no la distancia.",
+      "Comienzo con un briefing para conocer tu marca y tus objetivos. Luego paso a la investigación, el diseño conceptual, el desarrollo y la entrega final.",
   },
-  {
-    question: "¿Podemos empezar desde cero?",
+  tiempo: {
+    question: "¿Cuánto tiempo tarda en completarse un proyecto?",
     answer:
-      "Sí. Podemos construir una identidad desde la primera idea o darle una nueva dirección a una marca que ya existe.",
+      "Los tiempos varían según la complejidad. Un diseño de logotipo suele tardar entre 1 y 2 semanas, mientras que una identidad visual completa o una web puede llevar de 3 a 5 semanas. Siempre acordamos un cronograma antes de empezar.",
   },
-  {
-    question: "¿Cuánto cuesta un proyecto?",
-    answer: `Depende del alcance. Como referencia, en pesos argentinos y a ${PRICES_AS_OF}: una identidad de marca arranca desde ${priceFrom.brandingEssential}, un sitio web desde ${priceFrom.landing} y una pieza de diseño gráfico desde ${priceFrom.piece}. Contame qué necesitás por WhatsApp y armamos una propuesta a medida, con entregables y tiempos claros.`,
-  },
-  {
-    question: "¿Cómo empezamos?",
+  pagos: {
+    question: "¿Cómo se realizan los pagos?",
     answer:
-      "Mandame un mensaje. Charlamos sobre tu marca, tus objetivos y lo que necesitás. A partir de ahí, definimos el camino.",
+      "Como diseñador freelance, pido un anticipo del 50% para reservar tu cupo y comenzar con el proyecto. El 50% restante se abona antes de entregar los archivos finales.",
   },
-];
+  metodos: {
+    question: "¿Qué métodos de pago aceptan?",
+    answer: "Acepto transferencia bancaria, Mercado Pago y PayPal para el exterior.",
+  },
+  formatos: {
+    question: "¿En qué formatos recibiré mi diseño?",
+    answer:
+      "Te entrego una carpeta con archivos vectoriales (AI, EPS o PDF) que no pierden calidad al ampliarlos, y archivos de imagen (PNG con fondo transparente y JPG) para usar en redes sociales y en la web.",
+  },
+  ajustes: {
+    question: "¿Qué pasa si no me gusta la propuesta inicial?",
+    answer:
+      "El briefing inicial ayuda a evitarlo, pero el presupuesto incluye 3 rondas de ajustes. Los cambios radicales extra se presupuestan por separado.",
+  },
+  logoBorroso: {
+    question: "Ya tengo un logo pero se ve borroso, ¿pueden arreglarlo?",
+    answer:
+      "¡Claro! Realizo servicios de vectorización o de rebranding si hace falta, siempre evaluando el estado actual de tu identidad visual.",
+  },
+  impresion: {
+    question: "¿El presupuesto incluye la impresión?",
+    answer:
+      "Mi servicio es exclusivamente de diseño. Te entrego los archivos finales listos para que los envíes a la imprenta de tu confianza.",
+  },
+};
+
+export const homeFaqs = [faqs.proceso, faqs.tiempo, faqs.pagos, faqs.metodos];
+
+const serviceFaqKeys: Record<string, (keyof typeof faqs)[]> = {
+  "diseno-grafico": ["formatos", "impresion", "ajustes"],
+  branding: ["tiempo", "logoBorroso", "ajustes"],
+  "diseno-web": ["proceso", "tiempo", "ajustes"],
+};
+
 export const process = [
   { name: "Charlamos", description: "Tu negocio, tus ideas y el desafío. Primero, entender." },
   { name: "Definimos", description: "Un rumbo claro. Alcance, concepto y propuesta." },
   { name: "Diseñamos", description: "La idea toma forma. Probamos, ajustamos y afinamos." },
   { name: "Lanzamos", description: "Todo listo para salir. Entregables y próximos pasos." },
 ];
+
 export function serviceFaqs(service: Service) {
-  return [
-    {
-      question: service.priceQuestion,
-      answer: service.priceAnswer,
-    },
-    {
-      question: "¿Cuánto tiempo lleva?",
-      answer:
-        "Depende del alcance y de la información disponible. Antes de comenzar acordamos las etapas y el calendario de trabajo.",
-    },
-    {
-      question: "¿Podés trabajar con mi marca actual?",
-      answer:
-        "Sí. Podemos partir de lo que ya tenés y definir qué conservar, qué mejorar y qué transformar.",
-    },
-  ];
+  const keys = serviceFaqKeys[service.slug] ?? ["proceso", "tiempo", "ajustes"];
+  return keys.map((key) => faqs[key]);
 }
