@@ -96,7 +96,7 @@ function Home() {
         </div>
         <FeaturedWorks />
       </section>
-      <section className="section about-layout">
+      <section className="section about-layout" id="filosofia">
         <div>
           <SectionLabel number="03">Detrás de DISAINER</SectionLabel>
           <h2 className="display-heading">
