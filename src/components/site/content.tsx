@@ -152,6 +152,7 @@ export function ProjectCard({
   );
 }
 export function FeaturedWorks() {
+  // Mueve un poco la zona visible de la portada según dónde esté el mouse dentro de la fila.
   function move(event: PointerEvent<HTMLAnchorElement>) {
     if (
       event.pointerType !== "mouse" ||
@@ -159,11 +160,8 @@ export function FeaturedWorks() {
     )
       return;
     const box = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty(
-      "--pointer-x",
-      `${Math.max(170, Math.min(event.clientX - box.left, box.width - 170))}px`,
-    );
-    event.currentTarget.style.setProperty("--pointer-y", `${event.clientY - box.top}px`);
+    const y = ((event.clientY - box.top) / box.height) * 100;
+    event.currentTarget.style.setProperty("--img-y", `${Math.max(0, Math.min(100, y))}%`);
   }
   return (
     <div>

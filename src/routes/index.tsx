@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  ArrowDown,
   ArrowUpRight,
   FeaturedWorks,
   FinalCta,
@@ -8,8 +7,8 @@ import {
   SampleNote,
   SectionLabel,
   ServiceCards,
-  WhatsAppButton,
 } from "@/components/site/content";
+import { HeroStage } from "@/components/site/hero";
 import { areas, homeFaqs, instagram } from "@/lib/site-data";
 import { pageHead, SITE_URL } from "@/lib/site-seo";
 
@@ -42,36 +41,7 @@ export const Route = createFileRoute("/")({
 function Home() {
   return (
     <main>
-      <section className="home-hero">
-        <div className="hero-top">
-          <span className="eyebrow availability">Disponible para nuevos proyectos</span>
-          <span className="eyebrow hero-discipline">Diseño gráfico & desarrollo web</span>
-        </div>
-        <h1 className="wordmark">
-          DISAINER<span aria-hidden="true">.</span>
-          <span className="sr-only"> — Diseñador gráfico, branding y diseño web en Zárate</span>
-        </h1>
-        <div className="hero-bottom">
-          <p className="hero-description">
-            Diseño marcas con carácter.
-            <br />Y sitios web que <span className="text-primary">no pasan desapercibidos.</span>
-          </p>
-          <div className="hero-actions">
-            <p className="hero-location">
-              Agustín González Lartigue
-              <br />
-              Zárate, Buenos Aires · Argentina
-            </p>
-            <WhatsAppButton />
-          </div>
-        </div>
-        <div className="hero-tail">
-          <span>20 años de experiencia. La misma curiosidad de siempre.</span>
-          <a href="#servicios" className="inline-link">
-            Un poco más abajo <ArrowDown size={13} />
-          </a>
-        </div>
-      </section>
+      <HeroStage />
       <section className="section" id="servicios">
         <div className="section-heading">
           <div>

@@ -43,7 +43,7 @@ export function SiteHeader() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const firstRender = useRef(true);
+  const wasOpen = useRef(false);
   const close = () => setOpen(false);
 
   const toggleMusic = () => {
@@ -145,13 +145,17 @@ export function SiteHeader() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Al cerrar, el foco vuelve al botón que abrió el menú.
+  // Al cerrar el menú (y solo si estuvo abierto), el foco vuelve al botón que lo abrió.
+  // Nunca se enfoca al cargar la página, así no aparece el marco negro alrededor del botón.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
+    if (open) {
+      wasOpen.current = true;
       return;
     }
-    if (!open) toggleRef.current?.focus({ preventScroll: true });
+    if (wasOpen.current) {
+      wasOpen.current = false;
+      toggleRef.current?.focus({ preventScroll: true });
+    }
   }, [open]);
 
   return (
