@@ -105,7 +105,7 @@ function ServiceMark({ slug }: { slug: string }) {
   switch (slug) {
     case "branding":
       return <Sparkles size={24} strokeWidth={1.3} />;
-    case "redes-sociales":
+    case "social-media":
       return <AtSign size={24} strokeWidth={1.3} />;
     case "ux-ui":
       return <MousePointer2 size={24} strokeWidth={1.3} />;

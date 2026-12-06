@@ -38,7 +38,7 @@ describe("validación del formulario", () => {
       "Diseño gráfico",
       "Branding",
       "Diseño web",
-      "Redes sociales",
+      "Social media",
       "UX/UI",
       "Otra consulta",
     ]);

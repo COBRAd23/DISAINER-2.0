@@ -324,8 +324,8 @@ export const services = [
     related: ["wonder", "queseamasa", "ales"],
   },
   {
-    slug: "redes-sociales",
-    name: "Redes sociales",
+    slug: "social-media",
+    name: "Social media",
     number: "04",
     tagline: "Que tu perfil se vea como tu marca.",
     description:
@@ -413,7 +413,7 @@ const serviceFaqKeys: Record<string, (keyof typeof faqs)[]> = {
   "diseno-grafico": ["formatos", "impresion", "ajustes"],
   branding: ["tiempo", "logoBorroso", "ajustes"],
   "diseno-web": ["proceso", "tiempo", "ajustes"],
-  "redes-sociales": ["formatos", "tiempo", "ajustes"],
+  "social-media": ["formatos", "tiempo", "ajustes"],
   "ux-ui": ["proceso", "tiempo", "ajustes"],
 };
 

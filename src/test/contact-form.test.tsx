@@ -56,7 +56,7 @@ describe("formulario de contacto", () => {
       "Diseño gráfico",
       "Branding",
       "Diseño web",
-      "Redes sociales",
+      "Social media",
       "UX/UI",
       "Otra consulta",
     ]);

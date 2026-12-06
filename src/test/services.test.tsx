@@ -9,7 +9,7 @@ describe("servicios", () => {
       "diseno-grafico",
       "branding",
       "diseno-web",
-      "redes-sociales",
+      "social-media",
       "ux-ui",
     ]);
     expect(services.map((s) => s.number)).toEqual(["01", "02", "03", "04", "05"]);

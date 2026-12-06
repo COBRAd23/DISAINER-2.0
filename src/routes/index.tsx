@@ -50,7 +50,7 @@ function Home() {
             <h2>Servicios.</h2>
           </div>
           <span className="eyebrow text-muted-foreground hidden md:block">
-            Identidad + redes + web + UX/UI
+            Identidad + social media + web + UX/UI
           </span>
         </div>
         <ServiceCards />

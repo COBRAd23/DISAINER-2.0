@@ -37,7 +37,7 @@ describe("DISAINER contact and service rules", () => {
       "diseno-grafico",
       "branding",
       "diseno-web",
-      "redes-sociales",
+      "social-media",
       "ux-ui",
     ]);
   });
