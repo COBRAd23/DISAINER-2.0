@@ -34,7 +34,14 @@ describe("validación del formulario", () => {
   });
 
   it("las opciones de consulta cubren los servicios", () => {
-    expect(contactTopics).toEqual(["Diseño gráfico", "Branding", "Diseño web", "Otra consulta"]);
+    expect(contactTopics).toEqual([
+      "Diseño gráfico",
+      "Branding",
+      "Diseño web",
+      "Redes sociales",
+      "UX/UI",
+      "Otra consulta",
+    ]);
   });
 });
 
@@ -91,7 +98,11 @@ describe("envío del formulario", () => {
   });
 
   it("avisa si falta configurar la clave y si el servicio o la red fallan", async () => {
-    const noKey = await sendContact(valid, { fetchImpl: okFetch() as unknown as typeof fetch });
+    // Se pasa la clave vacía a propósito: así la prueba no depende de si hay un .env con la clave real.
+    const noKey = await sendContact(valid, {
+      accessKey: "",
+      fetchImpl: okFetch() as unknown as typeof fetch,
+    });
     expect(!noKey.ok && noKey.reason).toBe("config");
     expect(!noKey.ok && noKey.detail).toContain("VITE_WEB3FORMS_KEY");
 

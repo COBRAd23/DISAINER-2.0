@@ -34,9 +34,32 @@ describe("sección de tecnologías", () => {
     );
   });
 
-  it("la lista de herramientas no tiene repetidas y cada una trae su sigla", () => {
+  it("la lista de herramientas no tiene repetidas y cada una trae su logo", () => {
     expect(new Set(tools.map((t) => t.name)).size).toBe(tools.length);
-    for (const tool of tools) expect(tool.code.length).toBe(2);
+    for (const tool of tools) {
+      expect(tool.icon.viewBox).toMatch(/^0 0 \d+ \d+$/);
+      expect(tool.icon.paths.length).toBeGreaterThan(0);
+      for (const d of tool.icon.paths) expect(d.startsWith("M") || d.startsWith("m")).toBe(true);
+    }
+  });
+
+  it("cada herramienta muestra su logo antes del nombre, y los logos son decorativos", () => {
+    const { container } = render(<TechSection />);
+    const chips = container.querySelectorAll("section > .tech-pane .tech-chip");
+    expect(chips.length).toBe(tools.length * 3);
+    chips.forEach((chip, i) => {
+      const svg = chip.querySelector("svg.tech-icon");
+      expect(svg).not.toBeNull();
+      expect(svg?.getAttribute("aria-hidden")).toBe("true");
+      expect(svg?.getAttribute("fill")).toBe("currentColor");
+      expect(chip.firstElementChild).toBe(svg);
+      expect(chip.textContent).toBe(tools[i % tools.length]?.name);
+    });
+    // las siglas de antes ya no están
+    expect(container.querySelector(".tech-code")).toBeNull();
+    // el logo vaciado de Firefly usa la regla par-impar
+    const firefly = container.querySelector("svg[fill-rule='evenodd']");
+    expect(firefly).not.toBeNull();
   });
 
   it("con la cinta en marcha, hay a lo sumo una herramienta encendida por copia y las dos coinciden", async () => {

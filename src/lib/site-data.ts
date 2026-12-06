@@ -323,6 +323,44 @@ export const services = [
     ],
     related: ["wonder", "queseamasa", "ales"],
   },
+  {
+    slug: "redes-sociales",
+    name: "Redes sociales",
+    number: "04",
+    tagline: "Que tu perfil se vea como tu marca.",
+    description:
+      "Diseño para redes sociales: posts, carruseles y stories con identidad propia, que se reconocen de un vistazo.",
+    intro:
+      "Publicar seguido no alcanza si cada post parece de otra marca. Diseño para redes sociales con un sistema visual propio: piezas coherentes y plantillas editables para que tu perfil se reconozca y puedas sostenerlo en el tiempo.",
+    included: [
+      "Diseño de posts, carruseles y stories",
+      "Sistema visual y grilla para el feed",
+      "Plantillas propias y editables",
+      "Portadas de destacadas, avatares y banners",
+      "Gráfica para campañas y lanzamientos",
+      "Adaptación a cada red y formato",
+    ],
+    related: ["daab", "hierro-negro", "ales"],
+  },
+  {
+    slug: "ux-ui",
+    name: "UX/UI",
+    number: "05",
+    tagline: "Interfaces que se entienden a la primera.",
+    description:
+      "Diseño de experiencia e interfaz: estructura clara y recorridos simples para sitios y aplicaciones.",
+    intro:
+      "Una pantalla linda que nadie entiende no sirve. Ordenamos la información, definimos cómo se recorre y diseñamos cada pantalla, con un prototipo para probar antes de desarrollar.",
+    included: [
+      "Relevamiento de objetivos y de las personas que lo usan",
+      "Arquitectura de información y mapa del sitio",
+      "Flujos de navegación y wireframes",
+      "Diseño de interfaz (UI) en Figma",
+      "Prototipo navegable para validar antes de desarrollar",
+      "Sistema de diseño y entrega lista para desarrollo",
+    ],
+    related: ["wonder", "nico", "queseamasa"],
+  },
 ];
 export type Service = (typeof services)[number];
 
@@ -375,6 +413,8 @@ const serviceFaqKeys: Record<string, (keyof typeof faqs)[]> = {
   "diseno-grafico": ["formatos", "impresion", "ajustes"],
   branding: ["tiempo", "logoBorroso", "ajustes"],
   "diseno-web": ["proceso", "tiempo", "ajustes"],
+  "redes-sociales": ["formatos", "tiempo", "ajustes"],
+  "ux-ui": ["proceso", "tiempo", "ajustes"],
 };
 
 export const process = [

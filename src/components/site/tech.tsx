@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { SectionLabel } from "@/components/site/content";
-import { tools } from "@/lib/tech-data";
+import { tools, type ToolIcon } from "@/lib/tech-data";
 import { useInkReveal } from "@/lib/use-ink-reveal";
 
 // La lista se repite tres veces para que la cinta nunca se vea vacía en pantallas anchas.
@@ -14,8 +14,26 @@ type PaneRefs = {
   track: RefObject<HTMLUListElement | null>;
 };
 
-// El contenido de la franja. Se dibuja dos veces: la real y una copia en negativo (fondo beige, texto
-// negro) que queda encima y solo se ve donde pasa la tinta.
+// Logo de una herramienta: un dibujo de un solo color que toma el color del texto.
+function ToolMark({ icon }: { icon: ToolIcon }) {
+  return (
+    <svg
+      className="tech-icon"
+      viewBox={icon.viewBox}
+      fill="currentColor"
+      fillRule={icon.evenOdd ? "evenodd" : undefined}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {icon.paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+// El contenido de la franja. Se dibuja dos veces: la real y una copia en negativo (fondo negro, todo
+// en blanco) que queda encima y solo se ve donde pasa la tinta.
 function TechPane({ refs, copy = false }: { refs: PaneRefs; copy?: boolean }) {
   const Title = copy ? "p" : "h2";
   return (
@@ -35,7 +53,7 @@ function TechPane({ refs, copy = false }: { refs: PaneRefs; copy?: boolean }) {
         <ul className="tech-track" ref={refs.track}>
           {loop.map((tool, i) => (
             <li className="tech-chip" key={`${tool.name}-${i}`}>
-              <span className="tech-code">{tool.code}</span>
+              <ToolMark icon={tool.icon} />
               <span>{tool.name}</span>
             </li>
           ))}

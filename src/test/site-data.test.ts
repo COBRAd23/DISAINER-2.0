@@ -32,11 +32,13 @@ describe("DISAINER contact and service rules", () => {
       "wonder",
     ]);
   });
-  it("offers the three requested service destinations", () => {
+  it("offers the five service destinations", () => {
     expect(services.map((service) => service.slug)).toEqual([
       "diseno-grafico",
       "branding",
       "diseno-web",
+      "redes-sociales",
+      "ux-ui",
     ]);
   });
 });

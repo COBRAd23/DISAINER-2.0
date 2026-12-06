@@ -47,10 +47,10 @@ function Home() {
         <div className="section-heading">
           <div>
             <SectionLabel number="01">Lo que hago</SectionLabel>
-            <h2>Buen diseño. Sin vueltas.</h2>
+            <h2>Servicios.</h2>
           </div>
           <span className="eyebrow text-muted-foreground hidden md:block">
-            Estrategia + identidad + digital
+            Identidad + redes + web + UX/UI
           </span>
         </div>
         <ServiceCards />

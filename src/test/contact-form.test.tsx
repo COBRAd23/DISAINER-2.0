@@ -52,7 +52,14 @@ describe("formulario de contacto", () => {
     const options = Array.from(container.querySelectorAll('[role="option"]')).map(
       (o) => o.textContent,
     );
-    expect(options).toEqual(["Diseño gráfico", "Branding", "Diseño web", "Otra consulta"]);
+    expect(options).toEqual([
+      "Diseño gráfico",
+      "Branding",
+      "Diseño web",
+      "Redes sociales",
+      "UX/UI",
+      "Otra consulta",
+    ]);
     const trap = container.querySelector(".hp");
     expect(trap?.getAttribute("aria-hidden")).toBe("true");
     expect(trap?.querySelector("input")?.getAttribute("tabindex")).toBe("-1");

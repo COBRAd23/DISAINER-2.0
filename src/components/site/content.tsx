@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowUpRight, Check, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUpRight, AtSign, Check, MousePointer2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InkEngine } from "@/lib/hero-ink";
 import { RelatedTiles } from "@/components/site/related";
@@ -100,6 +100,30 @@ export function FinalCta() {
     </section>
   );
 }
+// Ícono de cada tarjeta de servicio.
+function ServiceMark({ slug }: { slug: string }) {
+  switch (slug) {
+    case "branding":
+      return <Sparkles size={24} strokeWidth={1.3} />;
+    case "redes-sociales":
+      return <AtSign size={24} strokeWidth={1.3} />;
+    case "ux-ui":
+      return <MousePointer2 size={24} strokeWidth={1.3} />;
+    case "diseno-web":
+      return (
+        <span className="text-2xl" aria-hidden="true">
+          ↗
+        </span>
+      );
+    default:
+      return (
+        <span className="text-2xl" aria-hidden="true">
+          ✳
+        </span>
+      );
+  }
+}
+
 export function ServiceCards() {
   return (
     <div className="services-grid">
@@ -107,17 +131,7 @@ export function ServiceCards() {
         <a href={`/servicios/${service.slug}`} className="service-item" key={service.slug}>
           <div className="service-item-head">
             <span className="eyebrow">{service.number} /</span>
-            {service.slug === "branding" ? (
-              <Sparkles size={24} strokeWidth={1.3} />
-            ) : service.slug === "diseno-web" ? (
-              <span className="text-2xl" aria-hidden="true">
-                ↗
-              </span>
-            ) : (
-              <span className="text-2xl" aria-hidden="true">
-                ✳
-              </span>
-            )}
+            <ServiceMark slug={service.slug} />
           </div>
           <h3>{service.name}</h3>
           <p>{service.description}</p>

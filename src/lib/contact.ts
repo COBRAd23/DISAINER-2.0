@@ -1,11 +1,16 @@
 /// <reference types="vite/client" />
+import { services } from "@/lib/site-data";
 
 // Formulario de contacto: validación y envío. El envío usa Web3Forms (web3forms.com), un servicio que
 // recibe el mensaje y lo entrega a tu correo. La clave de acceso es pública por diseño y se guarda en
 // la variable VITE_WEB3FORMS_KEY (ver .env.example). Para cambiar de servicio, solo hay que tocar
 // sendContact().
 
-export const contactTopics = ["Diseño gráfico", "Branding", "Diseño web", "Otra consulta"] as const;
+// Una opción por servicio (salen de site-data, así no se desfasan) y una abierta para todo lo demás.
+export const contactTopics: readonly string[] = [
+  ...services.map((service) => service.name),
+  "Otra consulta",
+];
 
 export type ContactData = {
   name: string;
