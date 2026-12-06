@@ -139,10 +139,22 @@ export class InkEngine {
   private lastTime = 0;
   private lastMove = -1e9;
   private visible = false;
+  // Modo "solo trazado": en vez de dibujar en un canvas, entrega el contorno como texto de trazado SVG.
+  private sink: ((d: string | null) => void) | null = null;
+  private pathString = "";
 
   constructor(view: CanvasRenderingContext2D, config: Partial<InkConfig> = {}) {
     this.view = view;
     this.cfg = { ...defaultInkConfig, ...config };
+  }
+
+  /**
+   * Con un receptor, el motor no dibuja: en cada cuadro entrega el contorno de la tinta como trazado
+   * SVG (coordenadas en px de CSS del escenario) o null si no hay tinta. Sirve para recortar elementos
+   * del DOM con clip-path, como el menú.
+   */
+  setPathSink(fn: ((d: string | null) => void) | null) {
+    this.sink = fn;
   }
 
   getConfig(): InkConfig {
@@ -271,6 +283,7 @@ export class InkEngine {
     this.age0.fill(0);
     this.visible = false;
     this.hasPointer = false;
+    this.sink?.(null);
     this.view.globalCompositeOperation = "source-over";
     this.view.clearRect(0, 0, this.view.canvas.width, this.view.canvas.height);
   }
@@ -657,6 +670,14 @@ export class InkEngine {
     this.advectDye(dt, dtMs);
     this.moveEdges(dt);
 
+    // En modo trazado no se dibuja nada: se entrega el contorno tal cual.
+    if (this.sink) {
+      const found = this.tracePath(1, now);
+      this.visible = found > 0;
+      this.sink(this.visible ? this.pathString : null);
+      return this.visible || moving || now - this.lastMove < 800;
+    }
+
     // 4) Se dibuja: contorno exacto (curva vectorial) que recorta la pieza.
     const W = this.view.canvas.width;
     const H = this.view.canvas.height;
@@ -814,7 +835,8 @@ export class InkEngine {
 
     // Une los segmentos en curvas cerradas y las dibuja con curvas suaves entre puntos medios.
     const ctx = this.view;
-    ctx.beginPath();
+    const parts: string[] | null = this.sink ? [] : null;
+    if (!parts) ctx.beginPath();
     let loops = 0;
     let pts = this.pts;
     for (let n0 = 0; n0 < count; n0++) {
@@ -850,17 +872,26 @@ export class InkEngine {
       loops++;
       const x0 = ((pts[0] ?? 0) + (pts[(m - 1) * 2] ?? 0)) * 0.5;
       const y0 = ((pts[1] ?? 0) + (pts[(m - 1) * 2 + 1] ?? 0)) * 0.5;
-      ctx.moveTo(x0, y0);
+      if (parts) parts.push(`M${x0.toFixed(1)} ${y0.toFixed(1)}`);
+      else ctx.moveTo(x0, y0);
       for (let q = 0; q < m; q++) {
         const ax = pts[q * 2] ?? 0;
         const ay = pts[q * 2 + 1] ?? 0;
         const q2 = (q + 1) % m;
         const bx = pts[q2 * 2] ?? 0;
         const by = pts[q2 * 2 + 1] ?? 0;
-        ctx.quadraticCurveTo(ax, ay, (ax + bx) * 0.5, (ay + by) * 0.5);
+        if (parts) {
+          parts.push(
+            `Q${ax.toFixed(1)} ${ay.toFixed(1)} ${((ax + bx) * 0.5).toFixed(1)} ${((ay + by) * 0.5).toFixed(1)}`,
+          );
+        } else {
+          ctx.quadraticCurveTo(ax, ay, (ax + bx) * 0.5, (ay + by) * 0.5);
+        }
       }
-      ctx.closePath();
+      if (parts) parts.push("Z");
+      else ctx.closePath();
     }
+    this.pathString = parts ? parts.join("") : "";
     return loops;
   }
 

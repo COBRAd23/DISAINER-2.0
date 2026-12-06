@@ -9,6 +9,7 @@ import {
   ServiceCards,
 } from "@/components/site/content";
 import { HeroStage } from "@/components/site/hero";
+import { TechSection } from "@/components/site/tech";
 import { areas, homeFaqs, instagram } from "@/lib/site-data";
 import { pageHead, SITE_URL } from "@/lib/site-seo";
 
@@ -90,6 +91,9 @@ function Home() {
               fórmulas mágicas. Con oficio, criterio y ganas.
             </p>
           </div>
+          <a href="/filosofia" className="inline-link mt-8">
+            Mi filosofía completa <ArrowUpRight size={16} />
+          </a>
           <SampleNote />
         </div>
       </section>
@@ -108,6 +112,7 @@ function Home() {
         </div>
       </section>
       <FinalCta />
+      <TechSection />
     </main>
   );
 }

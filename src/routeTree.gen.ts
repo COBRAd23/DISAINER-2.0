@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as FilosofiaRouteImport } from './routes/filosofia'
 import { Route as ServiciosRouteImport } from './routes/servicios'
 import { Route as TrabajosRouteImport } from './routes/trabajos'
+import { Route as PoliticasIndexRouteImport } from './routes/politicas.index'
+import { Route as PoliticasSlugRouteImport } from './routes/politicas.$slug'
 import { Route as ServiciosBrandingRouteImport } from './routes/servicios_.branding'
 import { Route as ServiciosDisenoGraficoRouteImport } from './routes/servicios_.diseno-grafico'
 import { Route as ServiciosDisenoWebRouteImport } from './routes/servicios_.diseno-web'
@@ -28,6 +31,11 @@ const ContactoRoute = ContactoRouteImport.update({
   path: '/contacto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FilosofiaRoute = FilosofiaRouteImport.update({
+  id: '/filosofia',
+  path: '/filosofia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServiciosRoute = ServiciosRouteImport.update({
   id: '/servicios',
   path: '/servicios',
@@ -36,6 +44,16 @@ const ServiciosRoute = ServiciosRouteImport.update({
 const TrabajosRoute = TrabajosRouteImport.update({
   id: '/trabajos',
   path: '/trabajos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticasIndexRoute = PoliticasIndexRouteImport.update({
+  id: '/politicas/',
+  path: '/politicas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticasSlugRoute = PoliticasSlugRouteImport.update({
+  id: '/politicas/$slug',
+  path: '/politicas/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServiciosBrandingRoute = ServiciosBrandingRouteImport.update({
@@ -62,76 +80,97 @@ const TrabajosSlugRoute = TrabajosSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/contacto': typeof ContactoRoute
+  '/filosofia': typeof FilosofiaRoute
   '/servicios': typeof ServiciosRoute
   '/trabajos': typeof TrabajosRoute
+  '/politicas/$slug': typeof PoliticasSlugRoute
   '/servicios/branding': typeof ServiciosBrandingRoute
   '/servicios/diseno-grafico': typeof ServiciosDisenoGraficoRoute
   '/servicios/diseno-web': typeof ServiciosDisenoWebRoute
   '/trabajos/$slug': typeof TrabajosSlugRoute
+  '/politicas/': typeof PoliticasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/contacto': typeof ContactoRoute
+  '/filosofia': typeof FilosofiaRoute
   '/servicios': typeof ServiciosRoute
   '/trabajos': typeof TrabajosRoute
+  '/politicas/$slug': typeof PoliticasSlugRoute
   '/servicios/branding': typeof ServiciosBrandingRoute
   '/servicios/diseno-grafico': typeof ServiciosDisenoGraficoRoute
   '/servicios/diseno-web': typeof ServiciosDisenoWebRoute
   '/trabajos/$slug': typeof TrabajosSlugRoute
+  '/politicas': typeof PoliticasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/contacto': typeof ContactoRoute
+  '/filosofia': typeof FilosofiaRoute
   '/servicios': typeof ServiciosRoute
   '/trabajos': typeof TrabajosRoute
+  '/politicas/$slug': typeof PoliticasSlugRoute
   '/servicios_/branding': typeof ServiciosBrandingRoute
   '/servicios_/diseno-grafico': typeof ServiciosDisenoGraficoRoute
   '/servicios_/diseno-web': typeof ServiciosDisenoWebRoute
   '/trabajos_/$slug': typeof TrabajosSlugRoute
+  '/politicas/': typeof PoliticasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/contacto'
+    | '/filosofia'
     | '/servicios'
     | '/trabajos'
+    | '/politicas/$slug'
     | '/servicios/branding'
     | '/servicios/diseno-grafico'
     | '/servicios/diseno-web'
     | '/trabajos/$slug'
+    | '/politicas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/contacto'
+    | '/filosofia'
     | '/servicios'
     | '/trabajos'
+    | '/politicas/$slug'
     | '/servicios/branding'
     | '/servicios/diseno-grafico'
     | '/servicios/diseno-web'
     | '/trabajos/$slug'
+    | '/politicas'
   id:
     | '__root__'
     | '/'
     | '/contacto'
+    | '/filosofia'
     | '/servicios'
     | '/trabajos'
+    | '/politicas/$slug'
     | '/servicios_/branding'
     | '/servicios_/diseno-grafico'
     | '/servicios_/diseno-web'
     | '/trabajos_/$slug'
+    | '/politicas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ContactoRoute: typeof ContactoRoute
+  FilosofiaRoute: typeof FilosofiaRoute
   ServiciosRoute: typeof ServiciosRoute
   TrabajosRoute: typeof TrabajosRoute
+  PoliticasSlugRoute: typeof PoliticasSlugRoute
   ServiciosBrandingRoute: typeof ServiciosBrandingRoute
   ServiciosDisenoGraficoRoute: typeof ServiciosDisenoGraficoRoute
   ServiciosDisenoWebRoute: typeof ServiciosDisenoWebRoute
   TrabajosSlugRoute: typeof TrabajosSlugRoute
+  PoliticasIndexRoute: typeof PoliticasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -150,6 +189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/filosofia': {
+      id: '/filosofia'
+      path: '/filosofia'
+      fullPath: '/filosofia'
+      preLoaderRoute: typeof FilosofiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/servicios': {
       id: '/servicios'
       path: '/servicios'
@@ -162,6 +208,20 @@ declare module '@tanstack/react-router' {
       path: '/trabajos'
       fullPath: '/trabajos'
       preLoaderRoute: typeof TrabajosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politicas/': {
+      id: '/politicas/'
+      path: '/politicas'
+      fullPath: '/politicas/'
+      preLoaderRoute: typeof PoliticasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politicas/$slug': {
+      id: '/politicas/$slug'
+      path: '/politicas/$slug'
+      fullPath: '/politicas/$slug'
+      preLoaderRoute: typeof PoliticasSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/servicios_/branding': {
@@ -198,12 +258,15 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ContactoRoute: ContactoRoute,
+  FilosofiaRoute: FilosofiaRoute,
   ServiciosRoute: ServiciosRoute,
   TrabajosRoute: TrabajosRoute,
+  PoliticasSlugRoute: PoliticasSlugRoute,
   ServiciosBrandingRoute: ServiciosBrandingRoute,
   ServiciosDisenoGraficoRoute: ServiciosDisenoGraficoRoute,
   ServiciosDisenoWebRoute: ServiciosDisenoWebRoute,
   TrabajosSlugRoute: TrabajosSlugRoute,
+  PoliticasIndexRoute: PoliticasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

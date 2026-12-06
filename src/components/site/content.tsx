@@ -1,6 +1,10 @@
-import type { PointerEvent } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUpRight, Check, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InkEngine } from "@/lib/hero-ink";
+import { RelatedTiles } from "@/components/site/related";
+import { RelatedSites } from "@/components/site/related-sites";
+import { webServiceSlug } from "@/lib/web-projects";
 import {
   projects,
   services,
@@ -151,45 +155,181 @@ export function ProjectCard({
     </a>
   );
 }
+// Trabajos seleccionados: la tinta del hero sigue al mouse por la lista y, donde pasa, descubre la
+// portada de cada título (con el texto en blanco). Es solo para mouse y pantallas anchas.
+const worksMedia = "(hover: hover) and (min-width: 761px)";
+const hiddenInk = "inset(0 100% 0 0)";
+
+function WorkRow({ project, index }: { project: Project; index: number }) {
+  return (
+    <a className="work-row" href={`/trabajos/${project.slug}`}>
+      <span className="work-number">{`0${index + 1}`}</span>
+      <h3>{project.name}</h3>
+      <p>{project.description}</p>
+      <ArrowUpRight size={25} strokeWidth={1.3} />
+    </a>
+  );
+}
+
+// Copia de una fila con su portada: va en una capa encima de la lista y solo se ve donde pasa la tinta.
+function WorkInkRow({ project, index }: { project: Project; index: number }) {
+  const number = `0${index + 1}`;
+  return (
+    <div className="work-ink-row">
+      <img
+        className="work-image"
+        src={`/images/${project.slug}-cover.webp`}
+        alt={rowAlt(project)}
+        width={1200}
+        height={900}
+        loading={index === 0 ? "eager" : "lazy"}
+      />
+      <span className="work-shade" />
+      <span className="work-copy">
+        <span className="work-number">{number}</span>
+        <span className="work-title">{project.name}</span>
+        <span className="work-desc">{project.description}</span>
+        <ArrowUpRight size={25} strokeWidth={1.3} />
+      </span>
+    </div>
+  );
+}
+
 export function FeaturedWorks() {
-  // Mueve un poco la zona visible de la portada según dónde esté el mouse dentro de la fila.
-  function move(event: PointerEvent<HTMLAnchorElement>) {
-    if (
-      event.pointerType !== "mouse" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const y = ((event.clientY - box.top) / box.height) * 100;
-    event.currentTarget.style.setProperty("--img-y", `${Math.max(0, Math.min(100, y))}%`);
-  }
+  const listRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const shown = projects.slice(0, 5);
+
+  // Fila que está bajo el mouse: su portada se acerca un poco y se mueve según la altura del mouse.
+  useEffect(() => {
+    const list = listRef.current;
+    const layer = layerRef.current;
+    if (!list || !layer || typeof window.matchMedia !== "function") return;
+    if (!window.matchMedia(worksMedia).matches) return;
+    const rows = Array.from(list.querySelectorAll<HTMLElement>(":scope > .work-row"));
+    const copies = Array.from(layer.querySelectorAll<HTMLElement>(".work-ink-row"));
+    let current = -1;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      let hit = -1;
+      rows.forEach((row, i) => {
+        const box = row.getBoundingClientRect();
+        if (
+          event.clientY >= box.top &&
+          event.clientY < box.bottom &&
+          event.clientX >= box.left &&
+          event.clientX <= box.right
+        )
+          hit = i;
+      });
+      if (hit !== current) {
+        copies[current]?.classList.remove("is-hover");
+        copies[hit]?.classList.add("is-hover");
+        current = hit;
+      }
+      const row = rows[hit];
+      const copy = copies[hit];
+      if (row && copy) {
+        const box = row.getBoundingClientRect();
+        const y = ((event.clientY - box.top) / box.height) * 100;
+        copy.style.setProperty("--img-y", `${Math.max(0, Math.min(100, y))}%`);
+      }
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+
+  // La tinta del hero, recortando la capa con las portadas.
+  useEffect(() => {
+    const list = listRef.current;
+    const layer = layerRef.current;
+    if (!list || !layer || typeof window.matchMedia !== "function") return;
+    if (!window.matchMedia(worksMedia).matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return;
+    // Un poco más fina que en el hero, para que se aprecie cada fila.
+    const engine = new InkEngine(ctx, {
+      gridWidth: 130,
+      dyeScale: 2,
+      radius: 0.042,
+      inkRadius: 0.027,
+    });
+    engine.setPathSink((d) => {
+      layer.style.clipPath = d ? `path(evenodd, '${d}')` : hiddenInk;
+    });
+    let raf = 0;
+    let running = false;
+    const frame = (t: number) => {
+      raf = 0;
+      if (engine.step(t)) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
+    };
+    const wake = () => {
+      if (running) return;
+      running = true;
+      raf = requestAnimationFrame(frame);
+    };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const box = list.getBoundingClientRect();
+      if (
+        event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom
+      )
+        return;
+      engine.pointer(event.clientX - box.left, event.clientY - box.top, performance.now());
+      wake();
+    };
+    const fit = () => engine.resize(list.clientWidth, list.clientHeight);
+    fit();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+    observer?.observe(list);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      observer?.disconnect();
+      window.removeEventListener("pointermove", onMove);
+      layer.style.clipPath = "";
+    };
+  }, []);
+
   return (
     <div>
-      {projects.slice(0, 5).map((project, i) => (
-        <a
-          className="work-row"
-          href={`/trabajos/${project.slug}`}
-          key={project.slug}
-          onPointerMove={move}
-        >
-          <span className="work-number">0{i + 1}</span>
-          <h3>{project.name}</h3>
-          <p>{project.description}</p>
-          <ArrowUpRight size={25} strokeWidth={1.3} />
-          <img
-            className="work-image"
-            src={`/images/${project.slug}-cover.webp`}
-            alt={rowAlt(project)}
-            width={1200}
-            height={900}
-            loading={i === 0 ? "eager" : "lazy"}
-          />
-        </a>
-      ))}
+      <div className="works-list" ref={listRef}>
+        {shown.map((project, i) => (
+          <WorkRow key={project.slug} project={project} index={i} />
+        ))}
+        <div className="works-ink" ref={layerRef} aria-hidden="true" inert>
+          {shown.map((project, i) => (
+            <WorkInkRow key={project.slug} project={project} index={i} />
+          ))}
+        </div>
+      </div>
       <SampleNote images />
     </div>
   );
 }
+export function RelatedWorks({ projects: items }: { projects: Project[] }) {
+  return (
+    <RelatedTiles
+      items={items.map((project) => ({
+        id: project.slug,
+        name: project.name,
+        category: project.category,
+        cover: `/images/${project.slug}-cover.webp`,
+        alt: coverAlt(project),
+        href: `/trabajos/${project.slug}`,
+      }))}
+    />
+  );
+}
+
 export function ServicePage({ service }: { service: Service }) {
   const related = projects.filter((project) => service.related.includes(project.slug));
   return (
@@ -240,12 +380,14 @@ export function ServicePage({ service }: { service: Service }) {
             Todos los trabajos <ArrowUpRight size={16} />
           </a>
         </div>
-        <div className="related-grid">
-          {related.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
-        </div>
-        <SampleNote images />
+        {service.slug === webServiceSlug ? (
+          <RelatedSites />
+        ) : (
+          <>
+            <RelatedWorks projects={related} />
+            <SampleNote images />
+          </>
+        )}
       </section>
       <section className="section faq-layout">
         <div>
