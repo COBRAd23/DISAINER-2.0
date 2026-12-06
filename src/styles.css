@@ -1731,6 +1731,253 @@
   }
 }
 
+/* ───────── Formulario de contacto ───────── */
+.contact-direct {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: clamp(40px, 6vw, 140px);
+}
+.contact-direct .about-copy {
+  max-width: 46ch;
+  margin-top: clamp(18px, 1.6vw, 32px);
+}
+.contact-channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  margin-top: 28px;
+}
+.contact-form {
+  position: relative;
+  display: grid;
+  gap: clamp(22px, 2vw, 36px);
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-size: clamp(10px, 0.72vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid rgb(10 10 10 / 0.38);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(1rem, 1.2vw, 1.45rem);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.field input:hover,
+.field textarea:hover {
+  border-bottom-color: rgb(10 10 10 / 0.6);
+}
+.field input:focus,
+.field textarea:focus {
+  border-bottom-color: var(--ink);
+}
+/* Chrome pinta de celeste los campos autocompletados: se vuelven a ver como el resto del formulario */
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:hover,
+.field input:-webkit-autofill:focus,
+.field textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--ink);
+  box-shadow: 0 0 0 1000px var(--bg) inset;
+  transition: background-color 9999s ease-out 0s;
+}
+.field textarea {
+  min-height: 9rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+/* Desplegable propio: mismo beige del sitio y líneas finas (el nativo lo dibuja el navegador en blanco y azul) */
+.select {
+  position: relative;
+}
+.select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid rgb(10 10 10 / 0.38);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: clamp(1rem, 1.2vw, 1.45rem);
+  text-align: left;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.select-button:hover {
+  border-bottom-color: rgb(10 10 10 / 0.6);
+}
+.select-button:focus-visible,
+.select-button[aria-expanded="true"] {
+  border-bottom-color: var(--ink);
+}
+.select-button .is-placeholder {
+  color: var(--muted-foreground);
+}
+.select-button svg {
+  flex: none;
+  transition: transform 0.25s;
+}
+.select-button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.select-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgb(10 10 10 / 0.38);
+  background: var(--bg);
+  list-style: none;
+  animation: select-in 0.16s ease-out;
+}
+.select-list li {
+  padding: 14px 16px;
+  font-size: clamp(0.95rem, 1.1vw, 1.3rem);
+  cursor: pointer;
+}
+.select-list li + li {
+  border-top: 1px solid var(--border);
+}
+.select-list li[aria-selected="true"] {
+  font-weight: 700;
+}
+.select-list li.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+@keyframes select-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.field [aria-invalid="true"],
+.field .select-button[aria-invalid="true"] {
+  border-bottom-color: var(--destructive);
+}
+.field-error {
+  color: var(--destructive);
+  font-size: clamp(12px, 0.85vw, 15px);
+  font-weight: 600;
+}
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contact-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+  padding: 16px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-heading);
+  font-size: clamp(12px, 0.95vw, 17px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    gap 0.3s,
+    opacity 0.2s;
+}
+.contact-submit:hover:not(:disabled) {
+  gap: 18px;
+}
+.contact-submit:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+.contact-submit:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.contact-note {
+  color: var(--muted-foreground);
+  font-size: clamp(11px, 0.8vw, 14px);
+}
+.contact-note a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-status {
+  padding: 18px 22px;
+  border-left: 2px solid var(--ink);
+  background: rgb(10 10 10 / 0.05);
+}
+.contact-status h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 1.7vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.contact-status p {
+  margin-top: 8px;
+  line-height: 1.7;
+}
+.contact-status.is-error {
+  border-left-color: var(--destructive);
+}
+.contact-detail {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--destructive);
+}
+.contact-status.is-error a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.contact-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin-top: 18px;
+}
+.contact-status-actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 1100px) {
+  .contact-direct {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+}
+
 /* ───────── Tablet ───────── */
 @media (max-width: 1100px) {
   .hero-actions {

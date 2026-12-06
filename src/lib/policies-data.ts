@@ -122,7 +122,7 @@ export const policies: Policy[] = [
       {
         heading: "Qué datos se recopilan",
         list: [
-          "Los que vos me das: cuando me escribís por WhatsApp o desde la página de contacto, recibo tu nombre, tu número o medio de contacto y el contenido de tu mensaje (por ejemplo, el brief de tu proyecto).",
+          "Los que vos me das: cuando me escribís por WhatsApp o con el formulario de contacto, recibo tu nombre, tu número o tu email, el tipo de consulta y el contenido de tu mensaje (por ejemplo, el brief de tu proyecto).",
           "Datos de navegación: como en cualquier sitio, el servidor puede registrar tu dirección IP, el tipo de dispositivo y de navegador, las páginas que visitás y la fecha y hora. Sirven para que el sitio funcione, sea seguro y para entender cómo se usa.",
           "Almacenamiento del navegador: el sitio usa el almacenamiento de sesión de tu navegador solo para recordar si activaste la música de fondo mientras navegás. No guarda datos personales ni te identifica.",
         ],
@@ -146,6 +146,7 @@ export const policies: Policy[] = [
           "Servicios de alojamiento y distribución del sitio.",
           "Google Fonts, que entrega las tipografías del sitio: al cargarlas, Google recibe tu dirección IP.",
           "WhatsApp (Meta), cuando me escribís por ahí.",
+          "Web3Forms, el servicio que recibe lo que enviás por el formulario de contacto y lo entrega a mi correo.",
           "Autoridades, únicamente si una norma o una orden de autoridad competente lo exige.",
         ],
       },
