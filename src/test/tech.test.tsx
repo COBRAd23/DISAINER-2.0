@@ -20,18 +20,13 @@ describe("sección de tecnologías", () => {
     expect(real.querySelectorAll(".tech-chip").length).toBe(tools.length * 3);
   });
 
-  it("la copia en negativo tiene lo mismo, queda oculta y sin foco", () => {
+  it("es una sola franja simple: sin copia en negativo ni efecto de tinta", () => {
     const { container } = render(<TechSection />);
-    const real = container.querySelector("section > .tech-pane") as HTMLElement;
-    const layer = container.querySelector(".tech-ink") as HTMLElement;
-    expect(layer.getAttribute("aria-hidden")).toBe("true");
-    expect(layer.hasAttribute("inert")).toBe(true);
-    expect(layer.querySelectorAll("h2, a, button").length).toBe(0);
-    expect(layer.querySelectorAll(".tech-chip").length).toBe(tools.length * 3);
-    expect(layer.querySelector(".tech-title")?.textContent).toBe("Tecnologías.");
-    expect(layer.querySelector(".section-label")?.textContent).toBe(
-      real.querySelector(".section-label")?.textContent,
-    );
+    expect(container.querySelectorAll(".tech-pane").length).toBe(1);
+    expect(container.querySelectorAll(".tech-chip").length).toBe(tools.length * 3);
+    expect(container.querySelector(".tech-ink")).toBeNull();
+    expect(container.querySelector("[inert]")).toBeNull();
+    expect(container.querySelector("canvas")).toBeNull();
   });
 
   it("la lista de herramientas no tiene repetidas y cada una trae su logo", () => {
@@ -62,12 +57,26 @@ describe("sección de tecnologías", () => {
     expect(firefly).not.toBeNull();
   });
 
-  it("con la cinta en marcha, hay a lo sumo una herramienta encendida por copia y las dos coinciden", async () => {
+  it("con la cinta en marcha, hay a lo sumo una herramienta encendida", async () => {
     const { container } = render(<TechSection />);
     await new Promise((resolve) => setTimeout(resolve, 80));
-    const real = container.querySelectorAll("section > .tech-pane .tech-chip.is-active");
-    const copy = container.querySelectorAll(".tech-ink .tech-chip.is-active");
-    expect(real.length).toBeLessThanOrEqual(1);
-    expect(copy.length).toBe(real.length);
+    expect(container.querySelectorAll(".tech-chip.is-active").length).toBeLessThanOrEqual(1);
+  });
+
+  it("con reducir movimiento la cinta queda quieta y en varias filas", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("reduce"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    try {
+      const { container } = render(<TechSection />);
+      expect(container.querySelector(".tech-marquee")?.classList.contains("is-static")).toBe(true);
+      expect(container.querySelector(".tech-chip.is-active")).toBeNull();
+    } finally {
+      window.matchMedia = original;
+    }
   });
 });

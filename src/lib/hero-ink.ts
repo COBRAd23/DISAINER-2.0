@@ -87,6 +87,22 @@ export class InkEngine {
   private cfg: InkConfig;
   private view: CanvasRenderingContext2D;
   private focus: Focus = { x: 0.5, y: 0.5 };
+  /** Altura (px de CSS) que el canvas se extiende por debajo del escenario, sobre la sección siguiente. */
+  private spill = 0;
+  /** Empuje de toda la tinta (celdas por cuadro, + = hacia abajo). Se usa para que la tinta acompañe al scroll. */
+  private drift = 0;
+  /** Por fila de la tinta: 0 arriba y hasta 1 al llegar al final del canvas (ver buildZone). */
+  private zone = new Float32Array(0);
+  /** Piezas ya acomodadas para el derrame (ver artLayer). */
+  private layers: {
+    art: InkArt;
+    w: number;
+    h: number;
+    spill: number;
+    fx: number;
+    fy: number;
+    canvas: CanvasImageSource & { width: number; height: number };
+  }[] = [];
   private cur: InkArt | null = null;
   private prev: InkArt | null = null;
   private fadeStart = 0;
@@ -202,7 +218,42 @@ export class InkEngine {
     this.mark = new Int32Array(nd * 2);
     this.nodes = new Int32Array(nd * 2);
     this.pts = new Float32Array(16384);
+    this.buildZone();
     this.clear();
+  }
+
+  /**
+   * Zona de apagado al final del canvas (solo si hay derrame). La tinta que llega ahí ya no crece, se retira
+   * enseguida y deja de bajar: así termina con una punta redondeada antes del borde y nunca queda cortada recta.
+   */
+  // La tinta que entra en la zona de apagado se va absorbiendo: cuanto más abajo, más rápido. Por más que
+  // el mouse la arrastre hasta el fondo, se termina antes del borde con una punta redondeada.
+  private absorbZone(dt: number) {
+    const { dx, dy, dye } = this;
+    const sd = dx + 2;
+    for (let J = 1; J <= dy; J++) {
+      const z = this.zone[J] ?? 0;
+      if (z <= 0.001) continue;
+      const f = Math.max(0, 1 - 0.2 * z * dt);
+      const row = J * sd;
+      for (let I = 1; I <= dx; I++) dye[row + I] = (dye[row + I] ?? 0) * f;
+    }
+  }
+
+  private buildZone() {
+    const rows = this.dy + 2;
+    this.zone = new Float32Array(rows);
+    const zonePx = this.spill * 0.55;
+    if (zonePx < 1) return;
+    const cellD = this.cell / this.ds;
+    const start = this.viewH - zonePx;
+    // la rampa llega a 1 un poco antes del borde: el último tramo apaga del todo y deja un margen limpio
+    const span = zonePx * 0.75;
+    for (let J = 0; J < rows; J++) {
+      const y = (J - 0.5) * cellD - this.padY; // y en px de CSS dentro del canvas
+      const t = Math.min(1, Math.max(0, (y - start) / span));
+      this.zone[J] = t * t * (3 - 2 * t);
+    }
   }
 
   // Ruido suave y repetible (bultos de unas pocas celdas) para dar carácter al borde.
@@ -245,6 +296,23 @@ export class InkEngine {
 
   setFocus(focus: Focus) {
     this.focus = focus;
+  }
+
+  /**
+   * El canvas puede ser más alto que el escenario: la tinta se derrama por debajo del borde del hero y no
+   * se corta. Las piezas se siguen acomodando solo dentro del escenario (igual que la imagen de base) y, en
+   * el derrame, continúan con la última fila visible de la pieza. Llamar antes de resize().
+   */
+  setSpill(px: number) {
+    this.spill = Math.max(0, px);
+  }
+
+  /**
+   * Empuja toda la tinta hacia abajo (positivo) o hacia arriba (negativo), en px de CSS por segundo, sin tocar el
+   * resto del líquido. Sirve para que la tinta acompañe al scroll en vez de subir pegada a la página.
+   */
+  setDrift(pxPerSecond: number) {
+    this.drift = ((pxPerSecond / 1000) * 16.67) / this.cell;
   }
 
   /** Cambia la pieza que se ve dentro de la tinta (con un cruce suave si ya había otra). */
@@ -317,7 +385,10 @@ export class InkEngine {
         this.v[k] = (this.v[k] ?? 0) + vy * push * w;
       }
     }
-    if (ink <= 0) return;
+    // En la zona de apagado del final del canvas no se suelta tinta (así nunca nace pegada al borde)
+    const row = Math.round((y + this.padY) / (this.cell / this.ds) + 0.5);
+    ink *= 1 - (this.zone[row] ?? 0);
+    if (ink <= 0.001) return;
     const ds = this.ds;
     const sd = this.dx + 2;
     const cI = (x + this.padX) / (this.cell / ds) + 0.5;
@@ -479,6 +550,8 @@ export class InkEngine {
     const vmaxY = this.gy + 0.5;
     const sharpen = this.cfg.sharpen;
     for (let J = 1; J <= dy; J++) {
+      // el empuje hacia abajo se va apagando en la zona del final del canvas
+      const drift = this.drift * (1 - (this.zone[J] ?? 0));
       let fy = (J - 0.5) / ds + 0.5;
       fy = fy > vmaxY ? vmaxY : fy;
       const j0 = Math.floor(fy);
@@ -504,7 +577,7 @@ export class InkEngine {
           w01 * (v[a + s] ?? 0) +
           w11 * (v[a + s + 1] ?? 0);
         let x = I - dt * ds * vx;
-        let y = J - dt * ds * vy;
+        let y = J - dt * ds * (vy + drift);
         x = x < 0.5 ? 0.5 : x > maxX ? maxX : x;
         y = y < 0.5 ? 0.5 : y > maxY ? maxY : y;
         const ii = Math.floor(x);
@@ -561,6 +634,7 @@ export class InkEngine {
     const { dye, dye0, age } = this;
     dye0.set(dye);
     for (let J = 1; J <= dy; J++) {
+      const z = this.zone[J] ?? 0;
       for (let I = 1; I <= dx; I++) {
         const k = I + J * sd;
         const d = dye0[k] ?? 0;
@@ -571,8 +645,9 @@ export class InkEngine {
         const b = (dye0[k + sd] ?? 0) - d;
         if (l === 0 && r === 0 && t === 0 && b === 0) continue;
         const a = age[k] ?? 0;
-        const young = a < c.growMs ? 1 - a / c.growMs : 0;
-        const old = a > c.holdMs ? Math.min(1, (a - c.holdMs) / c.rampMs) : 0;
+        // En la zona de apagado la tinta no crece y se retira como si fuera vieja
+        const young = (a < c.growMs ? 1 - a / c.growMs : 0) * (1 - z);
+        const old = Math.max(a > c.holdMs ? Math.min(1, (a - c.holdMs) / c.rampMs) : 0, z);
         const speed = shrinkV * old - growV * young; // positivo = se retira
         if (speed > 0) {
           // Retiro: la tinta baja donde tiene vecinas con menos tinta que ella.
@@ -669,6 +744,7 @@ export class InkEngine {
     // 3) La tinta viaja con el flujo, y su borde se ensancha o se retira según la edad.
     this.advectDye(dt, dtMs);
     this.moveEdges(dt);
+    this.absorbZone(dt);
 
     // En modo trazado no se dibuja nada: se entrega el contorno tal cual.
     if (this.sink) {
@@ -896,7 +972,76 @@ export class InkEngine {
   }
 
   private drawArt(art: InkArt, W: number, H: number) {
-    const r = coverRect(art.width, art.height, W, H, this.focus);
-    this.view.drawImage(art.image, r.dx, r.dy, r.dw, r.dh);
+    // px de canvas por px de CSS, para pasar el derrame a las medidas del canvas
+    const spillPx = this.spill * (W / this.viewW);
+    if (spillPx < 0.5) {
+      // Sin derrame: la pieza llena el canvas, como siempre
+      const r = coverRect(art.width, art.height, W, H, this.focus);
+      this.view.drawImage(art.image, r.dx, r.dy, r.dw, r.dh);
+      return;
+    }
+    // Con derrame la pieza se arma completa en una capa aparte y se dibuja de una sola vez. No se puede dibujar
+    // en dos pasadas: el modo "source-in" borra todo lo que queda fuera de lo que se dibuja en cada pasada.
+    this.view.drawImage(this.artLayer(art, W, H, spillPx), 0, 0);
+  }
+
+  /**
+   * La pieza ya acomodada para un canvas con derrame: dentro del escenario va igual que la imagen de base y,
+   * por debajo, la última fila visible de la pieza se estira hacia abajo (así la tinta no se corta en el borde).
+   * Se guarda la de las últimas piezas usadas, porque armarla cuesta más que dibujarla.
+   */
+  private artLayer(art: InkArt, W: number, H: number, spillPx: number) {
+    const f = this.focus;
+    const hit = this.layers.find(
+      (l) =>
+        l.art === art &&
+        l.w === W &&
+        l.h === H &&
+        l.spill === spillPx &&
+        l.fx === f.x &&
+        l.fy === f.y,
+    );
+    if (hit) return hit.canvas;
+    const canvas: CanvasImageSource & { width: number; height: number } =
+      typeof OffscreenCanvas !== "undefined"
+        ? new OffscreenCanvas(W, H)
+        : Object.assign(document.createElement("canvas"), { width: W, height: H });
+    const g = canvas.getContext("2d") as CanvasRenderingContext2D;
+    const stageH = Math.max(1, H - spillPx);
+    const r = coverRect(art.width, art.height, W, stageH, f);
+    const scale = r.dh / art.height;
+    // Solo la parte de la pieza que cae dentro del escenario (si sobra alto, no se pasa al derrame)
+    const top = Math.max(0, r.dy);
+    const bottom = Math.min(stageH, r.dy + r.dh);
+    if (bottom > top) {
+      g.drawImage(
+        art.image,
+        0,
+        (top - r.dy) / scale,
+        art.width,
+        (bottom - top) / scale,
+        r.dx,
+        top,
+        r.dw,
+        bottom - top,
+      );
+    }
+    const row = Math.min(art.height - 1, Math.max(0, Math.floor((bottom - r.dy) / scale) - 1));
+    g.drawImage(art.image, 0, row, art.width, 1, r.dx, stageH, r.dw, H - stageH);
+    // Más abajo del borde del hero no hay pieza: la última fila estirada se funde enseguida en tinta lisa,
+    // así no quedan rayas verticales y el derrame puede ser alto sin que se note el estirado.
+    const fade = Math.min(spillPx, Math.max(24, W * 0.04));
+    const gradient = g.createLinearGradient(0, stageH, 0, stageH + fade);
+    gradient.addColorStop(0, "rgba(10,10,10,0)");
+    gradient.addColorStop(1, "rgba(10,10,10,1)");
+    g.fillStyle = gradient;
+    g.fillRect(0, stageH, W, fade);
+    if (spillPx > fade) {
+      g.fillStyle = "#0a0a0a";
+      g.fillRect(0, stageH + fade, W, spillPx - fade);
+    }
+    this.layers.push({ art, w: W, h: H, spill: spillPx, fx: f.x, fy: f.y, canvas });
+    if (this.layers.length > 3) this.layers.shift();
+    return canvas;
   }
 }

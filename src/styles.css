@@ -510,6 +510,16 @@
 }
 
 /* ───────── Hero: escenario con tinta que revela las piezas de /images/hero ───────── */
+/* Cuánto baja la tinta del hero por la sección siguiente (para que no se corte en el borde). Mientras se baja un
+   poco, la tinta pasa de una sección a la otra; al seguir bajando se apaga (ver hero.tsx). */
+:root {
+  --hero-spill: clamp(160px, 40svh, 560px);
+}
+@media (max-width: 760px) {
+  :root {
+    --hero-spill: 28svh;
+  }
+}
 .hero-stage {
   --header-h: clamp(76px, 6.2vw, 128px);
   --hero-pad: max(var(--gutter), calc((100% - 2400px) / 2));
@@ -522,7 +532,9 @@
   height: 100vh;
   height: 100svh;
   min-height: 560px;
-  overflow: hidden;
+  /* Hacia los costados se recorta; hacia abajo no, para que la tinta se derrame sobre la sección siguiente */
+  overflow: visible;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--bg);
 }
@@ -542,6 +554,18 @@
 }
 .hero-canvas {
   pointer-events: none;
+  transition: opacity 0.4s ease;
+  /* Más alto que el escenario: la franja de más queda sobre la sección de abajo, sin contenido */
+  bottom: auto;
+  height: calc(100% + var(--hero-spill));
+}
+/* Al seguir bajando, la tinta se desvanece (hero.tsx le pone esta clase y después la limpia) */
+.hero-canvas.is-idle {
+  opacity: 0;
+}
+/* Sin línea entre el hero y la sección siguiente */
+.hero-stage + .section {
+  border-top: 0;
 }
 /* Todo lo que va arriba de la imagen se invierte solo: negro sobre el beige, beige sobre la tinta */
 .hero-copy {
@@ -882,8 +906,9 @@
 .footer-ink .social-links a {
   border-color: #ffffff;
 }
+/* Solo el nombre gigante: al descubrirse queda en el mismo beige del fondo de la web (el resto, en blanco) */
 .footer-ink .footer-giant span {
-  color: #ffffff;
+  color: var(--bg);
 }
 .footer-grid {
   display: grid;
@@ -1043,17 +1068,15 @@
 .tech-track {
   display: flex;
   width: max-content;
-  padding-block: clamp(10px, 1.1vw, 24px);
   list-style: none;
   will-change: transform;
 }
-/* Cada herramienta: logo de un solo color + nombre, sueltos, en negro. La que pasa por el centro se
-   marca y, donde pasa la tinta del mouse, todo se vuelve blanco sobre negro. */
+/* Cada herramienta: logo de un solo color + nombre, sueltos, en negro. La que pasa por el centro se marca. */
 .tech-chip {
   display: inline-flex;
   align-items: center;
   gap: clamp(10px, 0.9vw, 16px);
-  padding-inline: clamp(18px, 2.2vw, 52px);
+  padding: clamp(10px, 1.1vw, 24px) clamp(18px, 2.2vw, 52px);
   color: rgb(10 10 10 / 0.5);
   font-family: var(--font-heading);
   font-size: clamp(12px, 1vw, 18px);
@@ -1062,7 +1085,8 @@
   text-transform: uppercase;
   white-space: nowrap;
   transition:
-    color 0.35s,
+    color 0.3s,
+    background-color 0.3s,
     transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
 }
 .tech-icon {
@@ -1074,29 +1098,14 @@
   color: var(--ink);
   transform: scale(1.08);
 }
-/* Copia en negativo (fondo negro, todo en blanco): va encima y solo se ve donde pasa la tinta del mouse. */
-.tech-ink {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: var(--ink);
-  color: #ffffff;
-  pointer-events: none;
-  clip-path: inset(0 100% 0 0);
-}
-.tech-ink .section-label {
-  color: rgb(255 255 255 / 0.6);
-}
-.tech-ink .section-label span,
-.tech-ink .tech-title {
-  color: #ffffff;
-}
-.tech-ink .tech-chip {
-  color: rgb(255 255 255 / 0.5);
-}
-.tech-ink .tech-chip.is-active,
-.tech-ink .tech-chip.is-hover {
-  color: #ffffff;
+/* Hover simple, sin tinta: la herramienta bajo el mouse se invierte (bloque negro, logo y nombre en blanco).
+   Solo en dispositivos con mouse. */
+@media (hover: hover) {
+  .tech-marquee .tech-chip:hover,
+  .tech-marquee.is-static .tech-chip:hover {
+    background: var(--ink);
+    color: #ffffff;
+  }
 }
 .tech-marquee.is-static {
   -webkit-mask-image: none;

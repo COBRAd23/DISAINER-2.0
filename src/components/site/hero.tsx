@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { heroArt, heroVariants } from "@/lib/hero-data";
 import { InkEngine, type InkArt, type InkConfig } from "@/lib/hero-ink";
+import { decayDrift, heroActive, heroScroll, pushDrift } from "@/lib/hero-scroll";
 import { isTunerRequested, mountTuner } from "@/lib/hero-tuner";
 
 function loadImage(src: string): Promise<HTMLImageElement | null> {
@@ -50,8 +51,19 @@ export function HeroStage() {
     let raf = 0;
     let running = false;
     let visible = true;
+    // false cuando el hero ya quedó arriba de la pantalla: el efecto se apaga y la sección de abajo queda limpia
+    let active = true;
+    // Al apagarse el hover la tinta que ya está sigue unos segundos y después se desvanece (dos tiempos)
+    let lingerTimer = 0;
+    let fadeTimer = 0;
+    // Empuje hacia abajo de la tinta, en px/s, que sale del scroll y va frenando solo
+    let drift = 0;
+    let lastTop = Number.NaN;
+    let lastFrame = 0;
     let width = 0;
     let height = 0;
+    // alto del escenario visible (sin el derrame de tinta sobre la sección de abajo)
+    let stageHeight = 0;
     let index = -1;
     let lastActivity = -1e9;
     let manualUntil = 0;
@@ -91,10 +103,13 @@ export function HeroStage() {
     };
 
     const layout = () => {
-      const rect = stage.getBoundingClientRect();
+      // El canvas es más alto que el escenario: la tinta se derrama sobre el borde de arriba de la sección siguiente
+      const stageRect = stage.getBoundingClientRect();
+      const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       width = rect.width;
       height = rect.height;
+      stageHeight = Math.min(height, stageRect.height || height);
       const scale = Math.min(window.devicePixelRatio || 1, 1.5, 2200 / width);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
@@ -104,6 +119,7 @@ export function HeroStage() {
         dyeScale: phone ? 2 : 3,
       });
       engine.setFocus(readFocus(base));
+      engine.setSpill(height - stageHeight);
       engine.resize(width, height);
       if (index >= 0) show(index);
     };
@@ -111,10 +127,10 @@ export function HeroStage() {
     const frame = (t: number) => {
       raf = 0;
       if (cancelled) return;
-      if (auto && visible && t > manualUntil) {
+      if (auto && visible && active && t > manualUntil) {
         engine.pointer(
           width * (0.5 + 0.34 * Math.sin(t * 0.0009)),
-          height * (0.5 + 0.3 * Math.sin(t * 0.0013 + 1.3)),
+          (stageHeight || height) * (0.5 + 0.3 * Math.sin(t * 0.0013 + 1.3)),
           t,
         );
         if (index < 0) show(0);
@@ -123,22 +139,29 @@ export function HeroStage() {
       if (engine.isAlive && index >= 0 && t - lastSwitch > engine.getConfig().switchMs) {
         show((index + 1) % total);
       }
+      drift = decayDrift(drift, lastFrame ? t - lastFrame : 16.67);
+      lastFrame = t;
+      engine.setDrift(drift);
       const keep = engine.step(t);
-      if ((keep || auto) && visible && !document.hidden) {
+      // La tinta que ya está sigue viva aunque el hover se haya apagado; la que se mueve sola (táctil) no
+      if ((keep || (auto && active)) && visible && !document.hidden) {
         raf = requestAnimationFrame(frame);
       } else {
         running = false;
       }
     };
 
-    const wake = () => {
-      if (running || cancelled || !visible || document.hidden) return;
+    // lingering: se despierta aunque el hover esté apagado, para que la tinta que queda siga su camino
+    const wake = (lingering = false) => {
+      if (running || cancelled || !visible || (!active && !lingering) || document.hidden) return;
       running = true;
       raf = requestAnimationFrame(frame);
     };
 
     const onMove = (event: PointerEvent) => {
-      const rect = stage.getBoundingClientRect();
+      if (!active) return;
+      // También cuenta el derrame: si el mouse entra en esa franja, la tinta sigue
+      const rect = canvas.getBoundingClientRect();
       if (
         event.clientX < rect.left ||
         event.clientX > rect.right ||
@@ -155,8 +178,49 @@ export function HeroStage() {
       wake();
     };
 
+    // Activa o apaga el efecto según cuánto del hero queda a la vista (con un margen para que no titile).
+    // Al apagarse: no se hace tinta nueva, pero la que ya está sigue unos segundos (y baja con el scroll) y recién
+    // después se desvanece. Al volver al hero se reactiva.
+    const updateActive = () => {
+      const rect = stage.getBoundingClientRect();
+      // lo que se scrolleó desde la última vez: empuja la tinta hacia abajo (o hacia arriba, si se sube)
+      if (!Number.isNaN(lastTop)) {
+        drift = pushDrift(drift, lastTop - rect.top);
+        if (drift !== 0 && engine.isAlive) wake(true);
+      }
+      lastTop = rect.top;
+      const on = heroActive(rect.bottom, window.innerHeight, active);
+      if (on === active) return;
+      active = on;
+      window.clearTimeout(lingerTimer);
+      window.clearTimeout(fadeTimer);
+      if (on) {
+        canvas.style.transitionDuration = "";
+        canvas.classList.remove("is-idle");
+        wake();
+      } else {
+        lingerTimer = window.setTimeout(() => {
+          canvas.style.transitionDuration = `${heroScroll.fadeMs}ms`;
+          canvas.classList.add("is-idle");
+          fadeTimer = window.setTimeout(() => engine.clear(), heroScroll.fadeMs + 60);
+        }, heroScroll.lingerMs);
+      }
+    };
+    let scrollTick = 0;
+    const onScroll = () => {
+      if (scrollTick) return;
+      scrollTick = requestAnimationFrame(() => {
+        scrollTick = 0;
+        updateActive();
+      });
+    };
+
     layout();
-    const resizeObserver = new ResizeObserver(layout);
+    updateActive();
+    const resizeObserver = new ResizeObserver(() => {
+      layout();
+      updateActive();
+    });
     resizeObserver.observe(stage);
     const intersection = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
@@ -168,6 +232,7 @@ export function HeroStage() {
     document.addEventListener("visibilitychange", onVisibility);
     mobileQuery.addEventListener("change", layout);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     // Las piezas se bajan después de que la página ya cargó, para no frenar la primera pantalla.
     const start = () => {
@@ -201,6 +266,12 @@ export function HeroStage() {
       document.removeEventListener("visibilitychange", onVisibility);
       mobileQuery.removeEventListener("change", layout);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(scrollTick);
+      window.clearTimeout(lingerTimer);
+      window.clearTimeout(fadeTimer);
+      canvas.style.transitionDuration = "";
+      canvas.classList.remove("is-idle");
       removeTuner?.();
     };
   }, []);
