@@ -12,6 +12,7 @@ import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { SiteHeader, SiteFooter } from "@/components/site/shell";
+import { loaderHeadScript, SiteLoader } from "@/components/site/loader";
 
 function NotFoundComponent() {
   return (
@@ -104,8 +105,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-AR">
+    // suppressHydrationWarning: el script de la pantalla de carga le agrega una clase a <html> antes de
+    // que React lo tome, y eso no es un error.
+    <html lang="es-AR" suppressHydrationWarning>
       <head>
+        {/* Va primero: decide si se muestra la pantalla de carga antes de que se pinte nada. */}
+        <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
         <HeadContent />
       </head>
       <body>
@@ -122,6 +127,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Obligatorio: acá se renderizan las rutas hijas. Sin <Outlet /> se rompen todas. */}
+      <SiteLoader />
       <div className="site-wrap">
         <SiteHeader />
         <Outlet />

@@ -69,7 +69,7 @@ function ProjectPage() {
               width={1200}
               height={900}
               loading={i === 0 ? "eager" : "lazy"}
-              alt={`Imagen de muestra ${i + 1} para ${project.name}: ${i === 0 ? "presentación de identidad visual" : "aplicación del sistema de marca"}`}
+              alt={`Imagen ${i + 1} de ${project.name}: ${i === 0 ? "presentación de identidad visual" : "aplicación del sistema de marca"}`}
             />
           ))}
         </div>

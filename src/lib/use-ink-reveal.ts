@@ -3,20 +3,31 @@ import { InkEngine, type InkConfig } from "@/lib/hero-ink";
 
 const hiddenInk = "inset(0 100% 0 0)";
 
+export type InkRevealOptions = {
+  /** También con el dedo: la tinta sigue al toque y al arrastre, sin frenar el scroll. */
+  touch?: boolean;
+};
+
 /**
  * La tinta del hero siguiendo al mouse sobre una capa: donde pasa, la capa se descubre.
  * La capa suele ser una copia "en negativo" de lo que hay debajo (fondo y colores invertidos).
  *
- * - Solo con mouse (no en pantallas táctiles) y sin "reducir movimiento".
- * - El motor se crea la primera vez que el mouse entra en la capa, no antes.
+ * - Con mouse; con el dedo solo si se pide { touch: true }. Nunca con "reducir movimiento".
+ * - El motor se crea la primera vez que el mouse (o el dedo) entra en la capa, no antes.
  * - Mientras no haya tinta ni movimiento, no se gasta nada.
  */
-export function useInkReveal(layerRef: RefObject<HTMLElement | null>, config: Partial<InkConfig>) {
+export function useInkReveal(
+  layerRef: RefObject<HTMLElement | null>,
+  config: Partial<InkConfig>,
+  options: InkRevealOptions = {},
+) {
+  const touch = options.touch === true;
   useEffect(() => {
     const layer = layerRef.current;
     if (!layer || typeof window.matchMedia !== "function") return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const mouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!mouse && !touch) return;
 
     let engine: InkEngine | null = null;
     let raf = 0;
@@ -46,34 +57,46 @@ export function useInkReveal(layerRef: RefObject<HTMLElement | null>, config: Pa
       running = true;
       raf = requestAnimationFrame(frame);
     };
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+    const feed = (x: number, y: number) => {
       const box = layer.getBoundingClientRect();
-      if (
-        event.clientX < box.left ||
-        event.clientX > box.right ||
-        event.clientY < box.top ||
-        event.clientY > box.bottom
-      )
-        return;
+      if (x < box.left || x > box.right || y < box.top || y > box.bottom) return;
       const current = ensure();
       if (!current) return;
-      current.pointer(event.clientX - box.left, event.clientY - box.top, performance.now());
+      // Si la capa está escalada con transform, se pasa la posición a su tamaño real (sin escalar).
+      const kx = box.width && layer.clientWidth ? layer.clientWidth / box.width : 1;
+      const ky = box.height && layer.clientHeight ? layer.clientHeight / box.height : 1;
+      current.pointer((x - box.left) * kx, (y - box.top) * ky, performance.now());
       wake();
+    };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      feed(event.clientX, event.clientY);
+    };
+    // Con el dedo se escuchan los eventos táctiles (pasivos): así la tinta sigue al dedo aunque la
+    // página esté haciendo scroll, cosa que los pointer events cortan apenas arranca el scroll.
+    const onTouch = (event: TouchEvent) => {
+      const finger = event.touches[0];
+      if (finger) feed(finger.clientX, finger.clientY);
     };
     const fit = () => engine?.resize(layer.clientWidth, layer.clientHeight);
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
     observer?.observe(layer);
-    window.addEventListener("pointermove", onMove, { passive: true });
+    if (mouse) window.addEventListener("pointermove", onMove, { passive: true });
+    if (touch) {
+      window.addEventListener("touchstart", onTouch, { passive: true });
+      window.addEventListener("touchmove", onTouch, { passive: true });
+    }
     return () => {
       cancelAnimationFrame(raf);
       observer?.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
       layer.style.clipPath = "";
     };
     // La configuración es un objeto fijo que se define afuera del componente.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [layerRef]);
+  }, [layerRef, touch]);
 }
 
 /**

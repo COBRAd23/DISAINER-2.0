@@ -225,16 +225,13 @@ export function FeaturedWorks() {
     let current = -1;
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
+      // La lista va de borde a borde de la pantalla: a lo ancho cuenta toda la lista, no solo la fila.
+      const area = list.getBoundingClientRect();
+      const inside = event.clientX >= area.left && event.clientX <= area.right;
       let hit = -1;
       rows.forEach((row, i) => {
         const box = row.getBoundingClientRect();
-        if (
-          event.clientY >= box.top &&
-          event.clientY < box.bottom &&
-          event.clientX >= box.left &&
-          event.clientX <= box.right
-        )
-          hit = i;
+        if (inside && event.clientY >= box.top && event.clientY < box.bottom) hit = i;
       });
       if (hit !== current) {
         copies[current]?.classList.remove("is-hover");

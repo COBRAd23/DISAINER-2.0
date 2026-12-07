@@ -10,9 +10,9 @@ export const areas = [
   "La Plata",
 ];
 
-// Mientras sea true, el sitio muestra los rótulos "de muestra" y los textos alternativos
-// de imágenes de muestra. Pasalo a false cuando estén cargadas las imágenes finales.
-export const showSampleNotes = true;
+// Con true, el sitio muestra los rótulos "de muestra" y los textos alternativos de imágenes de
+// muestra. Ya están cargadas las imágenes finales, así que queda en false.
+export const showSampleNotes = false;
 
 export const projects = [
   {

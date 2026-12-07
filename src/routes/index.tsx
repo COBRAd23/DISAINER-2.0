@@ -9,6 +9,7 @@ import {
   ServiceCards,
 } from "@/components/site/content";
 import { HeroStage } from "@/components/site/hero";
+import { ReelSection } from "@/components/site/reel";
 import { TechSection } from "@/components/site/tech";
 import { areas, homeFaqs, instagram } from "@/lib/site-data";
 import { pageHead, SITE_URL } from "@/lib/site-seo";
@@ -55,11 +56,16 @@ function Home() {
         </div>
         <ServiceCards />
       </section>
+      <ReelSection />
       <section className="section">
         <div className="section-heading">
           <div>
             <SectionLabel number="02">Trabajos seleccionados</SectionLabel>
-            <h2>Cada marca, un mundo.</h2>
+            <h2>
+              Tu Marca,
+              <br />
+              Un Mundo
+            </h2>
           </div>
           <a href="/trabajos" className="inline-link">
             Ver todos los trabajos <ArrowUpRight size={16} />
