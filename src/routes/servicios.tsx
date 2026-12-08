@@ -28,7 +28,7 @@ function Services() {
         </p>
       </section>
       <section className="section">
-        <h2 className="display-heading mb-9">Tres formas de dar el paso.</h2>
+        <h2 className="display-heading mb-9">Cinco formas de dar el paso.</h2>
         <ServiceCards />
       </section>
       <FinalCta />

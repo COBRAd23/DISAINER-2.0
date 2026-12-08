@@ -11,10 +11,16 @@ export const philosophy = {
     "Llevo 20 años en el diseño gráfico y el branding. Pasé por la gráfica de gran formato, con mi propio negocio de impresión, y de ahí me quedó una costumbre: pensar cómo va a verse y a funcionar lo que diseño en el mundo real, no solo en la pantalla.",
     "Hoy trabajo con emprendedores, comercios y empresas que quieren una marca clara, coherente y bien resuelta, desde el logo hasta el sitio web.",
   ],
+  /**
+   * Desde cuándo diseña: de acá sale el contador de días (se actualiza solo, día a día).
+   * Cambiá la fecha si querés que cuente desde otro momento.
+   */
+  careerStart: "2006-12-01",
   facts: [
-    { value: "20", label: "años de experiencia" },
-    { value: "360°", label: "branding de punta a punta" },
-    { value: "Zárate", label: "Buenos Aires, Argentina" },
+    // "days": el número son los días desde careerStart y se anima contando al aparecer
+    { value: "days", label: "días de oficio" },
+    { value: "+150", label: "casos de éxito" },
+    { value: "Zárate", label: "Buenos Aires, Argentina, al mundo" },
   ],
   principles: [
     {

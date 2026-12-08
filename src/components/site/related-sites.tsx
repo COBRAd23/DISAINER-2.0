@@ -118,9 +118,16 @@ function SiteViewer({
   );
 }
 
-// Trabajos relacionados de la página de Diseño web: tarjetas con la tinta del hero (descubren la portada
-// del sitio) y, al hacer clic, la ventana con el sitio.
-export function RelatedSites({ sites = webProjects }: { sites?: WebProject[] }) {
+// Sitios web (en la página de Diseño web y en Trabajos): tarjetas con la tinta del hero (descubren la
+// portada del sitio) y, al hacer clic, la ventana con el sitio.
+export function RelatedSites({
+  sites = webProjects,
+  heading = "h3",
+}: {
+  sites?: WebProject[];
+  /** Nivel del título de cada tarjeta. */
+  heading?: "h2" | "h3";
+}) {
   const [current, setCurrent] = useState<WebProject | null>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const opener = useRef<HTMLElement | null>(null);
@@ -140,6 +147,7 @@ export function RelatedSites({ sites = webProjects }: { sites?: WebProject[] }) 
     <>
       <RelatedTiles
         items={items}
+        heading={heading}
         onSelect={(item, point) => {
           opener.current = document.activeElement as HTMLElement | null;
           setOrigin(point);

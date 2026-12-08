@@ -62,7 +62,7 @@ function ProjectPage() {
       <section className="section">
         <h2 className="display-heading mb-9">La identidad, en detalle.</h2>
         <div className="case-gallery">
-          {["cover", "01", "02"].map((image, i) => (
+          {["cover", ...project.gallery].map((image, i) => (
             <img
               key={image}
               src={`/images/${project.slug}-${image}.webp`}
@@ -75,7 +75,7 @@ function ProjectPage() {
         </div>
       </section>
       {next && (
-        <section className="section final-cta">
+        <section className="section next-project">
           <div>
             <SectionLabel number="→">Siguiente proyecto</SectionLabel>
             <h2>

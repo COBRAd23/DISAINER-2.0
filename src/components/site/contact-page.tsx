@@ -2,8 +2,24 @@ import { Breadcrumbs, SectionLabel, WhatsAppButton } from "@/components/site/con
 import { ContactForm } from "@/components/site/contact-form";
 import { ArrowUpRight } from "lucide-react";
 import { instagram } from "@/lib/site-data";
+import { useEffect } from "react";
+
+/** Clase de <html> que da vuelta la paleta: fondo negro y todo lo demás beige (ver styles.css). */
+export const inkThemeClass = "theme-ink";
+
+/**
+ * Script del <head>: si se entra directo a Contacto, la página ya se pinta en negativo desde el primer
+ * cuadro, sin un destello beige antes de que cargue el JS.
+ */
+export const inkThemeHeadScript = `(function(){try{var p=location.pathname.replace(/\\/+$/,"");if(p==="/contacto")document.documentElement.classList.add("${inkThemeClass}")}catch(e){}})();`;
 
 export function ContactPage() {
+  // Al llegar navegando desde otra página (o al irse), se pone y se saca el negativo.
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add(inkThemeClass);
+    return () => html.classList.remove(inkThemeClass);
+  }, []);
   return (
     <main>
       <section className="page-hero">

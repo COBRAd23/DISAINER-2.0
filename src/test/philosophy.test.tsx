@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { PhilosophyPage } from "@/components/site/philosophy";
+import { daysSince, PhilosophyPage } from "@/components/site/philosophy";
 import { philosophy } from "@/lib/philosophy-data";
 import { Route } from "@/routes/filosofia";
 
@@ -61,5 +61,16 @@ describe("página de Filosofía", () => {
     expect(person["@type"]).toBe("Person");
     expect(person.name).toBe("Agustín González Lartigue");
     expect(person.address.addressLocality).toBe("Zárate");
+  });
+
+  it("cuenta la trayectoria en días, con los casos y desde Zárate al mundo", () => {
+    expect(daysSince("2006-12-01", new Date("2006-12-11T12:00:00"))).toBe(10);
+    expect(daysSince("2030-01-01", new Date("2026-01-01T00:00:00"))).toBe(0);
+    const { container } = render(<PhilosophyPage />);
+    expect(container.querySelector(".experience")?.textContent).toBe("Mi historia.");
+    const facts = Array.from(container.querySelectorAll(".phi-facts dd")).map((dd) => dd.textContent);
+    expect(facts).toEqual(["días de oficio", "casos de éxito", "Buenos Aires, Argentina, al mundo"]);
+    const days = container.querySelector(".phi-facts dt")?.textContent ?? "";
+    expect(Number(days.replace(/\./g, ""))).toBe(daysSince(philosophy.careerStart));
   });
 });

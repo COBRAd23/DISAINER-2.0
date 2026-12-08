@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowUpRight, AtSign, Check, MousePointer2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InkEngine } from "@/lib/hero-ink";
+import { InkBubble } from "@/components/site/ink-bubble";
+import { ProcessPath } from "@/components/site/process-path";
 import { RelatedTiles } from "@/components/site/related";
 import { RelatedSites } from "@/components/site/related-sites";
 import { webServiceSlug } from "@/lib/web-projects";
@@ -85,18 +87,29 @@ export function Faqs({ items }: { items: { question: string; answer: string }[] 
     </div>
   );
 }
+/**
+ * El llamado final (se repite al pie de varias páginas). A la izquierda, la frase y el botón; a la
+ * derecha, una burbuja de tinta negra que se mueve, brilla y también lleva a Contacto.
+ */
 export function FinalCta() {
   return (
     <section className="section final-cta">
-      <div>
+      <div className="final-cta-copy">
         <SectionLabel number="↗">El próximo paso</SectionLabel>
         <h2>
-          ¿Hacemos algo
+          ACTIVAMOS?
           <br />
-          <span>que se note?</span>
+          <span>
+            HAGAMOS ALGO
+            <br />
+            QUE DESTAQUE!
+          </span>
         </h2>
+        <WhatsAppButton />
       </div>
-      <WhatsAppButton />
+      <div className="cta-field">
+        <InkBubble />
+      </div>
     </section>
   );
 }
@@ -326,9 +339,16 @@ export function FeaturedWorks() {
     </div>
   );
 }
-export function RelatedWorks({ projects: items }: { projects: Project[] }) {
+export function RelatedWorks({
+  projects: items,
+  heading = "h3",
+}: {
+  projects: Project[];
+  heading?: "h2" | "h3";
+}) {
   return (
     <RelatedTiles
+      heading={heading}
       items={items.map((project) => ({
         id: project.slug,
         name: project.name,
@@ -371,15 +391,7 @@ export function ServicePage({ service }: { service: Service }) {
       <section className="section">
         <SectionLabel number="02">El proceso</SectionLabel>
         <h2 className="display-heading mb-9">De la idea a la realidad.</h2>
-        <div className="process-grid">
-          {process.map((step, i) => (
-            <div className="process-step" key={step.name}>
-              <span>0{i + 1}</span>
-              <h3>{step.name}</h3>
-              <p>{step.description}</p>
-            </div>
-          ))}
-        </div>
+        <ProcessPath steps={process} />
       </section>
       <section className="section">
         <div className="section-heading">

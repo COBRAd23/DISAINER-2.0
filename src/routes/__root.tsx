@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { SiteHeader, SiteFooter } from "@/components/site/shell";
 import { loaderHeadScript, SiteLoader } from "@/components/site/loader";
+import { inkThemeHeadScript } from "@/components/site/contact-page";
 
 function NotFoundComponent() {
   return (
@@ -105,12 +106,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    // suppressHydrationWarning: el script de la pantalla de carga le agrega una clase a <html> antes de
-    // que React lo tome, y eso no es un error.
+    // suppressHydrationWarning: los scripts del <head> (pantalla de carga y Contacto en negativo) le
+    // agregan clases a <html> antes de que React lo tome, y eso no es un error.
     <html lang="es-AR" suppressHydrationWarning>
       <head>
         {/* Va primero: decide si se muestra la pantalla de carga antes de que se pinte nada. */}
         <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
+        {/* Contacto va en negativo desde el primer cuadro (ver "theme-ink" en styles.css) */}
+        <script dangerouslySetInnerHTML={{ __html: inkThemeHeadScript }} />
         <HeadContent />
       </head>
       <body>

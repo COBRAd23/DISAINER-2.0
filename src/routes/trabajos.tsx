@@ -1,18 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  ArrowUpRight,
   Breadcrumbs,
   FinalCta,
-  ProjectCard,
+  RelatedWorks,
   SampleNote,
   SectionLabel,
 } from "@/components/site/content";
+import { RelatedSites } from "@/components/site/related-sites";
 import { projects } from "@/lib/site-data";
+import { webProjects } from "@/lib/web-projects";
 import { pageHead } from "@/lib/site-seo";
 export const Route = createFileRoute("/trabajos")({
   head: () =>
     pageHead(
       "Trabajos de diseño gráfico, branding y web — DISAINER",
-      "Explorá los proyectos de DISAINER: Ales, DAAB, Hierro Negro, Kamala, Laurel, Mucamo, Nico, Queseamasa y Wonder. Diseño desde Zárate, Buenos Aires.",
+      "Explorá los proyectos de DISAINER: Ales, DAAB, Hierro Negro, Kamala, Laurel, Mucamo, Nico, Queseamasa, Wonder, Vibes-Me y sitios web. Desde Zárate, Buenos Aires.",
       "/trabajos",
       [
         { name: "Inicio", path: "/" },
@@ -26,7 +29,9 @@ function Work() {
     <main>
       <section className="page-hero">
         <Breadcrumbs items={[{ name: "Trabajos" }]} />
-        <SectionLabel number="02">Portfolio / 09 proyectos</SectionLabel>
+        <SectionLabel number="02">
+          {`Portfolio / ${String(projects.length + webProjects.length).padStart(2, "0")} proyectos`}
+        </SectionLabel>
         <h1 className="page-title">
           Cada marca,
           <br />
@@ -38,11 +43,21 @@ function Work() {
         <SampleNote images />
       </section>
       <section className="section">
-        <div className="work-grid">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.slug} project={project} first={i === 0} heading="h2" />
-          ))}
+        {/* Las mismas tarjetas que en los servicios: aparecen con el scroll y la tinta descubre la portada */}
+        <RelatedWorks projects={projects} heading="h2" />
+      </section>
+      {/* Los sitios web de Diseño web: se abren en una ventana dentro de la página para navegarlos */}
+      <section className="section" id="sitios-web">
+        <div className="section-heading">
+          <div>
+            <SectionLabel number="03">Diseño web</SectionLabel>
+            <h2>Sitios online.</h2>
+          </div>
+          <a href="/servicios/diseno-web" className="inline-link">
+            Ver el servicio <ArrowUpRight size={16} />
+          </a>
         </div>
+        <RelatedSites heading="h3" />
       </section>
       <FinalCta />
     </main>

@@ -60,11 +60,11 @@ function Home() {
       <section className="section">
         <div className="section-heading">
           <div>
-            <SectionLabel number="02">Trabajos seleccionados</SectionLabel>
+            <SectionLabel number="02">Tu Marca, Un Mundo</SectionLabel>
             <h2>
-              Tu Marca,
+              Trabajos
               <br />
-              Un Mundo
+              Seleccionados.
             </h2>
           </div>
           <a href="/trabajos" className="inline-link">
@@ -79,7 +79,7 @@ function Home() {
           <h2 className="display-heading">
             Soy Agustín.
             <br />
-            Diseño desde siempre.
+            Diseñador Gráfico
           </h2>
         </div>
         <div>
@@ -105,11 +105,11 @@ function Home() {
       </section>
       <section className="section faq-layout">
         <div>
-          <SectionLabel number="04">Preguntas frecuentes</SectionLabel>
+          <SectionLabel number="04">Antes de arrancar.</SectionLabel>
           <h2 className="display-heading">
-            Antes de
+            Preguntas
             <br />
-            arrancar.
+            Frecuentes.
           </h2>
         </div>
         <div>

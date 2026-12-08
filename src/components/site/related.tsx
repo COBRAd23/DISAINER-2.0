@@ -1,10 +1,11 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useHoveredTile, useInkReveal } from "@/lib/use-ink-reveal";
 
-// Trabajos relacionados (en las páginas de servicios): cada trabajo es una tarjeta beige con su título,
-// y la tinta del hero, al seguir al mouse, descubre la portada con el texto en blanco. En celular y en
-// pantallas táctiles las tarjetas muestran la portada directamente, como siempre.
+// Tarjetas de trabajos (en las páginas de servicios y en Trabajos): cada trabajo es una tarjeta beige con
+// su título, y la tinta del hero, al seguir al mouse, descubre la portada con el texto en blanco. En
+// celular y en pantallas táctiles las tarjetas muestran la portada directamente, como siempre.
+// Al bajar con el scroll, cada tarjeta aparece subiendo y descubriéndose de abajo hacia arriba.
 const relatedInk = { gridWidth: 130, dyeScale: 2, radius: 0.05, inkRadius: 0.032 };
 
 export type TileItem = {
@@ -20,11 +21,47 @@ export type TileItem = {
   external?: boolean;
 };
 
+/** Las tarjetas aparecen al entrar en pantalla, una por una dentro de cada fila. */
+function useTileReveal(wrapRef: React.RefObject<HTMLDivElement | null>, columns: number) {
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || typeof IntersectionObserver !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const real = Array.from(wrap.querySelectorAll<HTMLElement>(".related-tile"));
+    const copies = Array.from(wrap.querySelectorAll<HTMLElement>(".related-ink-tile"));
+    wrap.classList.add("is-armed");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const i = real.indexOf(entry.target as HTMLElement);
+          const delay = `${(i % columns) * 110}ms`;
+          for (const el of [real[i], copies[i]]) {
+            if (!el) continue;
+            el.style.setProperty("--reveal-delay", delay);
+            el.classList.add("is-in");
+          }
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -12% 0px" },
+    );
+    real.forEach((tile) => observer.observe(tile));
+    return () => {
+      observer.disconnect();
+      wrap.classList.remove("is-armed");
+    };
+  }, [wrapRef, columns]);
+}
+
 export function RelatedTiles({
   items,
   onSelect,
+  heading = "h3",
 }: {
   items: TileItem[];
+  /** Nivel del título de cada tarjeta (h2 en la página de Trabajos, h3 dentro de otras secciones). */
+  heading?: "h2" | "h3";
   /** Si se pasa, un clic común no navega: avisa con la tarjeta elegida y el punto donde se hizo clic. */
   onSelect?: (item: TileItem, origin: { x: number; y: number }) => void;
 }) {
@@ -32,6 +69,8 @@ export function RelatedTiles({
   const layerRef = useRef<HTMLDivElement>(null);
   useInkReveal(layerRef, relatedInk);
   useHoveredTile(wrapRef, ".related-tile", ".related-ink-tile");
+  useTileReveal(wrapRef, 3);
+  const Heading = heading;
   return (
     <div className="related-wrap" ref={wrapRef}>
       <div className="related-grid">
@@ -61,7 +100,7 @@ export function RelatedTiles({
             />
             <div className="project-caption">
               <div>
-                <h3>{item.name}</h3>
+                <Heading>{item.name}</Heading>
                 <p>{item.category}</p>
                 {item.meta && <p className="tile-meta">{item.meta}</p>}
               </div>

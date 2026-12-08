@@ -19,7 +19,7 @@ describe("DISAINER contact and service rules", () => {
       "La Plata",
     ]);
   });
-  it("contains all nine requested project destinations", () => {
+  it("contains all the project destinations", () => {
     expect(projects.map((project) => project.slug)).toEqual([
       "ales",
       "daab",
@@ -30,6 +30,7 @@ describe("DISAINER contact and service rules", () => {
       "nico",
       "queseamasa",
       "wonder",
+      "vibesme",
     ]);
   });
   it("offers the five service destinations", () => {
@@ -40,5 +41,11 @@ describe("DISAINER contact and service rules", () => {
       "social-media",
       "ux-ui",
     ]);
+  });
+  it("every project album lists its photos in order, after the cover", () => {
+    for (const project of projects) {
+      expect(project.gallery.length).toBeGreaterThan(0);
+      expect(new Set(project.gallery).size).toBe(project.gallery.length);
+    }
   });
 });

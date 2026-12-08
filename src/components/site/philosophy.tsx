@@ -1,7 +1,58 @@
+import { useEffect, useRef } from "react";
 import { ArrowUpRight, Breadcrumbs, FinalCta, SectionLabel } from "@/components/site/content";
 import { philosophy } from "@/lib/philosophy-data";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Días enteros desde una fecha (AAAA-MM-DD) hasta "now". */
+export function daysSince(start: string, now: Date = new Date()) {
+  const from = new Date(`${start}T00:00:00`);
+  return Math.max(0, Math.floor((now.getTime() - from.getTime()) / 86400000));
+}
+
+const formatDays = (n: number) => n.toLocaleString("es-AR");
+
+/**
+ * Los días de oficio: el número real (desde philosophy.careerStart) y, cuando aparece en pantalla,
+ * cuenta desde cero hasta llegar. Con "reducir movimiento" aparece directo.
+ */
+function DaysCount() {
+  const ref = useRef<HTMLElement>(null);
+  const total = daysSince(philosophy.careerStart);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const run = () => {
+      const start = performance.now();
+      const duration = 1800;
+      const frame = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 4);
+        el.textContent = formatDays(Math.round(total * eased));
+        if (t < 1) raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) {
+        observer.disconnect();
+        run();
+      }
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [total]);
+  return (
+    <dt ref={ref} suppressHydrationWarning>
+      {formatDays(total)}
+    </dt>
+  );
+}
 
 export function PhilosophyPage() {
   return (
@@ -22,12 +73,12 @@ export function PhilosophyPage() {
           <h2 className="display-heading">
             Soy Agustín.
             <br />
-            Diseño desde siempre.
+            Diseñador Gráfico.
           </h2>
         </div>
         <div>
           <div className="experience">
-            20<span className="text-foreground"> años.</span>
+            Mi<span className="text-foreground"> historia.</span>
           </div>
           <div className="about-copy">
             {philosophy.who.map((text) => (
@@ -36,8 +87,8 @@ export function PhilosophyPage() {
           </div>
           <dl className="phi-facts">
             {philosophy.facts.map((fact) => (
-              <div key={fact.value}>
-                <dt>{fact.value}</dt>
+              <div key={fact.label}>
+                {fact.value === "days" ? <DaysCount /> : <dt>{fact.value}</dt>}
                 <dd>{fact.label}</dd>
               </div>
             ))}

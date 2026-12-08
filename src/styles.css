@@ -855,21 +855,99 @@
   max-width: 62ch;
 }
 .final-cta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 35px;
+  position: relative;
   padding-block: clamp(48px, 6vw, 140px);
 }
+.final-cta-copy {
+  position: relative;
+  z-index: 1;
+  width: 58%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(22px, 2.4vw, 48px);
+}
+/* Tres líneas justas: ninguna se corta */
 .final-cta h2 {
+  white-space: nowrap;
   font-family: var(--font-heading);
-  font-size: clamp(2.3rem, 5.6vw, 7rem);
+  font-size: clamp(2.4rem, 4.2vw, 6rem);
   line-height: 1;
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 .final-cta h2 span {
   color: var(--muted-foreground);
+}
+/* La mitad derecha: la burbuja de tinta, centrada */
+.cta-field {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 60%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ink-bubble {
+  position: relative;
+  display: block;
+  width: min(32vw, 42vh, 560px);
+  aspect-ratio: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ink-bubble:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+/* Sombra suave sobre el beige, como si flotara */
+.ink-bubble::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 0;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(10 10 10 / 0.28), rgb(10 10 10 / 0));
+  pointer-events: none;
+}
+.ink-bubble-canvas,
+.ink-bubble-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* Respaldo sin WebGL: una esfera negra con brillo */
+.ink-bubble-fallback {
+  inset: 18%;
+  width: auto;
+  height: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #6e6a66 0%, #1b1a19 22%, #050505 60%, #000 100%);
+}
+.ink-bubble.has-webgl .ink-bubble-fallback {
+  display: none;
+}
+@media (max-width: 760px) {
+  .final-cta-copy {
+    width: 100%;
+  }
+  .final-cta h2 {
+    font-size: clamp(2rem, 10vw, 3.2rem);
+  }
+  .cta-field {
+    position: relative;
+    left: auto;
+    margin-top: 32px;
+  }
+  .ink-bubble {
+    width: min(70vw, 320px);
+  }
 }
 /* ───────── Footer ───────── */
 .site-footer {
@@ -1295,6 +1373,114 @@
   border-top: 1px solid var(--border);
   padding-top: 25px;
 }
+/* El camino del proceso: una sola línea que la tinta recorre con el scroll (process-path.tsx) */
+.process-path {
+  --ink-p: 0;
+  position: relative;
+}
+.process-path::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--border);
+}
+.process-path .process-step {
+  border-top: 0;
+}
+.process-ink {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: -1px;
+  width: calc(var(--ink-p) * 100%);
+  height: 3px;
+  border-radius: 3px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.process-path:not(.is-armed) .process-ink {
+  display: none;
+}
+/* La punta: una gota un poco más gorda que se mueve mientras la tinta avanza */
+.process-head {
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: calc(var(--ink-p) * 40);
+  transform: translateY(-50%);
+}
+.process-path.is-flowing .process-head {
+  animation: process-wobble 0.5s ease-in-out infinite alternate;
+}
+@keyframes process-wobble {
+  from {
+    transform: translateY(-50%) scale(1.15, 0.9);
+  }
+  to {
+    transform: translateY(-50%) scale(0.9, 1.12);
+  }
+}
+/* Al llegar al final cae una gota */
+.process-drop {
+  position: absolute;
+  right: -3px;
+  top: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0;
+}
+.process-path.is-full .process-drop {
+  animation: process-drip 1.3s cubic-bezier(0.55, 0, 0.9, 0.5) 0.15s forwards;
+}
+@keyframes process-drip {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(0.6, 0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(4px) scale(0.9, 1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(70px) scale(0.85, 1.15);
+  }
+}
+/* Los pasos que la tinta todavía no alcanzó, en gris; al alcanzarlos se encienden */
+.process-path.is-armed .process-step > span,
+.process-path.is-armed .process-step h3 {
+  color: var(--muted-foreground);
+  transition: color 0.5s ease;
+}
+.process-path.is-armed .process-step.is-lit > span,
+.process-path.is-armed .process-step.is-lit h3 {
+  color: var(--ink);
+}
+.process-step > span {
+  color: var(--ink);
+  font-size: clamp(11px, 0.8vw, 15px);
+}
+.process-step h3 {
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 1.9vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 20px 0 12px;
+}
+.process-step p {
+  color: var(--muted-foreground);
+  font-size: clamp(12px, 0.85vw, 16px);
+  line-height: 1.8;
+}
 .process-step > span {
   color: var(--ink);
   font-size: clamp(11px, 0.8vw, 15px);
@@ -1336,6 +1522,25 @@
 .related-wrap {
   position: relative;
 }
+/* Aparición con el scroll (related.tsx): cada tarjeta sube un poco y se descubre de abajo hacia arriba.
+   La copia de la tinta hace lo mismo, así siempre coinciden. */
+.related-wrap.is-armed .related-tile,
+.related-wrap.is-armed .related-ink-tile {
+  opacity: 0;
+  transform: translateY(56px);
+  clip-path: inset(100% 0 0 0);
+  transition:
+    opacity 0.7s ease,
+    transform 1.1s cubic-bezier(0.19, 1, 0.22, 1),
+    clip-path 1.1s cubic-bezier(0.19, 1, 0.22, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.related-wrap.is-armed .related-tile.is-in,
+.related-wrap.is-armed .related-ink-tile.is-in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+}
 .related-ink,
 .tile-number {
   display: none;
@@ -1344,9 +1549,31 @@
   margin-top: 4px;
   letter-spacing: 0.06em;
 }
+/* Álbum del proyecto: la portada a todo el ancho y el resto de a dos. Si quedan impares, la última
+   también va a todo el ancho para que no quede un hueco. */
 .case-gallery {
   display: grid;
-  gap: 28px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(14px, 1.6vw, 28px);
+}
+.case-gallery img:first-child,
+.case-gallery img:last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+/* Siguiente proyecto, al pie de cada caso */
+.next-project {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 35px;
+  padding-block: clamp(48px, 6vw, 140px);
+}
+.next-project h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(2.3rem, 5.6vw, 7rem);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 .case-gallery img {
   width: 100%;
@@ -2107,6 +2334,12 @@
     gap: 30px;
   }
   .final-cta {
+    padding-block: 55px;
+  }
+  .case-gallery {
+    grid-template-columns: 1fr;
+  }
+  .next-project {
     flex-direction: column;
     align-items: start;
     padding-block: 55px;
@@ -2171,6 +2404,39 @@
   }
   .process-step {
     margin-bottom: 25px;
+  }
+  /* En celular el camino va por el costado, de arriba abajo */
+  .process-path {
+    padding-left: 26px;
+  }
+  .process-path::before {
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 1px;
+    height: auto;
+  }
+  .process-ink {
+    left: -1px;
+    top: 0;
+    width: 3px;
+    height: calc(var(--ink-p) * 100%);
+  }
+  .process-head {
+    right: auto;
+    top: auto;
+    left: 50%;
+    bottom: -5px;
+    transform: translateX(-50%);
+  }
+  .process-path.is-flowing .process-head {
+    animation: none;
+  }
+  .process-drop {
+    right: auto;
+    top: auto;
+    left: -2px;
+    bottom: -4px;
   }
   .case-meta {
     flex-direction: column;
@@ -2346,3 +2612,75 @@ html.is-loading .site-loader {
     width: 58vw;
   }
 }
+
+/* ───────── Contacto en negativo: "el lado de la tinta" ─────────
+   En la página de Contacto se invierte la paleta: el fondo pasa a negro y todo lo demás a beige.
+   El script del <head> (y la página misma, al navegar) le pone la clase "theme-ink" a <html>.
+   Casi todo el sitio usa estas variables, así que se da vuelta solo; abajo van los pocos lugares con
+   colores fijos. El menú de pantalla completa queda como siempre. */
+html.theme-ink {
+  --bg: #0a0a0a;
+  --fg: #cbc4bd;
+  --ink: #cbc4bd;
+  --muted: #1b1a19;
+  --muted-foreground: #a39b93;
+  --secondary: #151413;
+  --accent: #24221f;
+  --border: rgb(203 196 189 / 0.22);
+  /* El rojo de siempre no se lee sobre negro: uno más claro */
+  --destructive: #ff8a7a;
+  --destructive-foreground: #0a0a0a;
+  --shadow-preview: 0 20px 60px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+/* Header y flecha de volver arriba: con "difference", sobre negro el color se ve tal cual */
+html.theme-ink .site-header .music-toggle,
+html.theme-ink .site-header .menu-toggle,
+html.theme-ink .to-top {
+  color: #cbc4bd;
+}
+html.theme-ink .site-header :focus-visible {
+  outline-color: #cbc4bd;
+}
+/* Formulario: líneas y fondos que estaban fijos en negro */
+html.theme-ink .field input,
+html.theme-ink .field textarea,
+html.theme-ink .select-button {
+  border-bottom-color: rgb(203 196 189 / 0.38);
+}
+html.theme-ink .field input:hover,
+html.theme-ink .field textarea:hover,
+html.theme-ink .select-button:hover {
+  border-bottom-color: rgb(203 196 189 / 0.6);
+}
+html.theme-ink .field input:focus,
+html.theme-ink .field textarea:focus,
+html.theme-ink .select-button:focus-visible,
+html.theme-ink .select-button[aria-expanded="true"] {
+  border-bottom-color: var(--ink);
+}
+html.theme-ink .field [aria-invalid="true"],
+html.theme-ink .field .select-button[aria-invalid="true"] {
+  border-bottom-color: var(--destructive);
+}
+html.theme-ink .select-list {
+  border-color: rgb(203 196 189 / 0.38);
+}
+html.theme-ink .contact-status {
+  background: rgb(203 196 189 / 0.06);
+}
+/* Footer: su copia en negativo (la que descubre la tinta del mouse) pasa a beige con todo en negro */
+html.theme-ink .footer-ink {
+  color: #0a0a0a;
+}
+html.theme-ink .footer-ink .footer-brand p,
+html.theme-ink .footer-ink .footer-bottom {
+  color: rgb(10 10 10 / 0.62);
+}
+html.theme-ink .footer-ink .footer-bottom {
+  border-top-color: rgb(10 10 10 / 0.2);
+}
+html.theme-ink .footer-ink .social-links a {
+  border-color: #0a0a0a;
+}
+

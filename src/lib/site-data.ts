@@ -17,6 +17,8 @@ export const showSampleNotes = false;
 export const projects = [
   {
     slug: "ales",
+    /** Fotos del álbum, después de la portada: public/images/ales-XX.webp */
+    gallery: ["01", "02", "03", "04", "05", "06"],
     name: "Ales",
     title: "ALES Restaurant",
     category: "Identidad · Branding",
@@ -46,6 +48,8 @@ export const projects = [
   },
   {
     slug: "daab",
+    /** Fotos del álbum, después de la portada: public/images/daab-XX.webp */
+    gallery: ["01", "02", "03", "04", "05", "06"],
     name: "DAAB",
     title: "DAAB — Dance and Art Bubble",
     category: "Identidad · Branding",
@@ -74,6 +78,8 @@ export const projects = [
   },
   {
     slug: "hierro-negro",
+    /** Fotos del álbum, después de la portada: public/images/hierro-negro-XX.webp */
+    gallery: ["01", "02", "03", "04", "05", "06", "07"],
     name: "Hierro Negro",
     title: "Hierro Negro",
     category: "Identidad · Branding",
@@ -102,6 +108,8 @@ export const projects = [
   },
   {
     slug: "kamala",
+    /** Fotos del álbum, después de la portada: public/images/kamala-XX.webp */
+    gallery: ["01", "02"],
     name: "Kamala",
     title: "Kamala Casa de Té",
     category: "Branding 360°",
@@ -129,6 +137,8 @@ export const projects = [
   },
   {
     slug: "laurel",
+    /** Fotos del álbum, después de la portada: public/images/laurel-XX.webp */
+    gallery: ["01", "02"],
     name: "Laurel",
     title: "Laurel Zapatos",
     category: "Identidad · Branding",
@@ -155,6 +165,8 @@ export const projects = [
   },
   {
     slug: "mucamo",
+    /** Fotos del álbum, después de la portada: public/images/mucamo-XX.webp */
+    gallery: ["01", "02"],
     name: "El Nuevo Mucamo",
     title: "El Nuevo Mucamo",
     category: "Identidad · Re-branding",
@@ -182,6 +194,8 @@ export const projects = [
   },
   {
     slug: "nico",
+    /** Fotos del álbum, después de la portada: public/images/nico-XX.webp */
+    gallery: ["01", "02"],
     name: "Nico Saya",
     title: "Nico Saya — Bartender",
     category: "Identidad · Marca personal",
@@ -209,6 +223,8 @@ export const projects = [
   },
   {
     slug: "queseamasa",
+    /** Fotos del álbum, después de la portada: public/images/queseamasa-XX.webp */
+    gallery: ["01", "02"],
     name: "Que Sea Masa",
     title: "Que Sea Masa",
     category: "Identidad · Branding",
@@ -238,6 +254,8 @@ export const projects = [
   },
   {
     slug: "wonder",
+    /** Fotos del álbum, después de la portada: public/images/wonder-XX.webp */
+    gallery: ["01", "02"],
     name: "Wonder",
     title: "Wonder English Institute",
     category: "Identidad · Re-branding · Web",
@@ -262,6 +280,29 @@ export const projects = [
       author: "Ana Clara Flores Arrieta",
       role: "Fundadora",
     },
+  },
+  {
+    slug: "vibesme",
+    /** Fotos del álbum, después de la portada: public/images/vibesme-XX.webp */
+    gallery: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "010", "011"],
+    name: "Vibes-Me",
+    title: "Vibes-Me — Mini tortitas",
+    category: "Identidad · Packaging",
+    description: "Marca y packaging para mini tortitas: tres sabores, tres mundos de color.",
+    metaDescription:
+      "Identidad y packaging para Vibes-Me, mini tortitas: logotipo, etiquetas por sabor, potes y piezas para redes. Diseño de Agustín González Lartigue.",
+    // BORRADOR: revisá que diga lo que querés contar del proyecto.
+    overview: [
+      "Vibes-Me son mini tortitas con grandes antojos, y la marca tenía que tener esa misma energía: un logotipo apilado, de tipografía gruesa y desordenada a propósito, que se lee como un grito alegre y funciona chico en una tapa o grande en un pote.",
+      "Cada sabor tiene su propio mundo de color: Black Cookies en azul noche, Pistacho Crunch en verde y amarillo, y Choco Crunch en bordó y crema. El sistema se completa con etiquetas circulares para las tapas, potes envolventes y piezas para redes con el lema #YoLlevoLosVibes.",
+    ],
+    included: [
+      "Diseño de logotipo y variantes",
+      "Paleta de colores por sabor",
+      "Etiquetas para las tapas",
+      "Diseño de potes (packaging)",
+      "Piezas para redes sociales",
+    ],
   },
 ];
 export type Project = (typeof projects)[number];
