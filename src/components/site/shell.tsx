@@ -19,28 +19,56 @@ import {
   revealPath,
 } from "@/lib/ink-front";
 import { InkEngine } from "@/lib/hero-ink";
-import { policies } from "@/lib/policies-data";
+import { useCopy } from "@/lib/copy";
+import { alternatePath, localizePath, toSpanishPath, useLang, type Lang } from "@/lib/i18n";
+import { getPolicies } from "@/lib/localized";
 import { instagram } from "@/lib/site-data";
 import { useInkReveal } from "@/lib/use-ink-reveal";
 
 const linkedin = "https://www.linkedin.com/in/agustingonzalezlartigue/";
 const behance = "https://www.behance.net/agustinglartigue";
 
-// Orden y textos del menú. "match" marca la página actual con aria-current.
-const menuLinks = [
-  { href: "/", label: "Inicio", match: (p: string) => p === "/" },
-  { href: "/servicios", label: "Servicios", match: (p: string) => p.startsWith("/servicios") },
-  { href: "/filosofia", label: "Filosofía", match: (p: string) => p === "/filosofia" },
-  { href: "/trabajos", label: "Portfolio", match: (p: string) => p.startsWith("/trabajos") },
-  { href: "/contacto", label: "Hablemos", match: (p: string) => p === "/contacto" },
-];
+type MenuLink = { href: string; label: string; match: (pathname: string) => boolean };
+
+// Orden y textos del menú, en el idioma de la página. "match" marca la página actual con
+// aria-current (compara siempre contra la dirección en español, así sirve para los dos idiomas).
+function menuLinksFor(lang: Lang, nav: ReturnType<typeof useCopy>["nav"]): MenuLink[] {
+  const es = (p: string) => toSpanishPath(p).replace(/\/+$/, "") || "/";
+  const links: MenuLink[] = [
+    { href: "/", label: nav.home, match: (p) => es(p) === "/" },
+    { href: "/servicios", label: nav.services, match: (p) => es(p).startsWith("/servicios") },
+    { href: "/filosofia", label: nav.philosophy, match: (p) => es(p) === "/filosofia" },
+    { href: "/trabajos", label: nav.portfolio, match: (p) => es(p).startsWith("/trabajos") },
+    { href: "/contacto", label: nav.talk, match: (p) => es(p) === "/contacto" },
+  ];
+  return links.map((link) => ({ ...link, href: localizePath(link.href, lang) }));
+}
+
+/** Botón ES / EN: lleva a la misma página en el otro idioma. */
+function LangSwitch({ path, inert = false }: { path: string; inert?: boolean }) {
+  const t = useCopy();
+  const lang = useLang();
+  if (inert) return <span className="lang-switch">{t.shell.switchLabel}</span>;
+  return (
+    <a
+      className="lang-switch"
+      href={alternatePath(path)}
+      hrefLang={lang === "es" ? "en" : "es"}
+      lang={lang === "es" ? "en" : "es"}
+      aria-label={t.shell.switchAria}
+    >
+      {t.shell.switchLabel}
+    </a>
+  );
+}
 
 function MusicButton({ playing, onToggle }: { playing: boolean; onToggle: () => void }) {
+  const t = useCopy();
   return (
     <button
       type="button"
       className={`music-toggle${playing ? " is-playing" : ""}`}
-      aria-label={playing ? "Pausar música de fondo" : "Activar música de fondo"}
+      aria-label={playing ? t.shell.musicOff : t.shell.musicOn}
       aria-pressed={playing}
       onClick={onToggle}
     >
@@ -65,11 +93,14 @@ function MenuInkCopy({
   layerRef,
   playing,
   withImage,
+  links,
 }: {
   layerRef: RefObject<HTMLDivElement | null>;
   playing: boolean;
   withImage: boolean;
+  links: MenuLink[];
 }) {
+  const t = useCopy();
   return (
     <div
       ref={layerRef}
@@ -83,6 +114,7 @@ function MenuInkCopy({
             <img className="brand-logo" src="/images/logo.png" alt="" />
           </span>
           <div className="header-controls">
+            <LangSwitch path="/" inert />
             <span className={`music-toggle${playing ? " is-playing" : ""}`}>
               <span className="eq-bars">
                 {eqBars.map((n) => (
@@ -97,17 +129,17 @@ function MenuInkCopy({
         </div>
       </div>
       <div className="menu-rows">
-        {menuLinks.map((link, i) => (
+        {links.map((link, i) => (
           <span key={link.href} className="menu-row" style={{ "--i": i } as CSSProperties}>
             <span className="menu-row-text">
               {link.label}
-              {i === menuLinks.length - 1 && <ArrowUpRight size={26} />}
+              {i === links.length - 1 && <ArrowUpRight size={26} />}
             </span>
           </span>
         ))}
       </div>
       <div className="menu-foot">
-        <p className="menu-follow">Seguime</p>
+        <p className="menu-follow">{t.shell.follow}</p>
         <div className="menu-social">
           <a>in</a>
           <a>
@@ -139,6 +171,9 @@ export function SiteHeader() {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const hash = useRouterState({ select: (state) => state.location.hash }).replace(/^#/, "");
   const router = useRouter();
+  const t = useCopy();
+  const lang = useLang();
+  const menuLinks = menuLinksFor(lang, t.nav);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -381,7 +416,7 @@ export function SiteHeader() {
     arrive();
   }, [path, hash]);
 
-  const choose = (event: MouseEvent<HTMLAnchorElement>, link: (typeof menuLinks)[number]) => {
+  const choose = (event: MouseEvent<HTMLAnchorElement>, link: MenuLink) => {
     // Con ctrl, cmd, shift o clic del medio se deja que el navegador haga lo suyo.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       close();
@@ -391,7 +426,7 @@ export function SiteHeader() {
     // Si ya estás en esa página, solo se cierra el menú.
     if (link.match(path)) {
       close();
-      if (link.href === "/") window.scrollTo({ top: 0, behavior: "smooth" });
+      if (toSpanishPath(link.href) === "/") window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     const target = new URL(link.href, window.location.origin);
@@ -494,16 +529,17 @@ export function SiteHeader() {
   return (
     <>
       <header className="site-header">
-        <a href="/" className="brand-mark" aria-label="DISAINER, inicio">
+        <a href={localizePath("/", lang)} className="brand-mark" aria-label={t.shell.homeAria}>
           <img className="brand-logo" src="/images/logo.png" alt="DISAINER" />
         </a>
         <div className="header-controls">
+          <LangSwitch path={path} />
           <MusicButton playing={playing} onToggle={toggleMusic} />
           <button
             ref={toggleRef}
             type="button"
             className="menu-toggle"
-            aria-label="Abrir menú"
+            aria-label={t.shell.openMenu}
             aria-expanded={open}
             aria-controls="site-menu"
             onPointerEnter={() => setWarm(true)}
@@ -524,11 +560,12 @@ export function SiteHeader() {
         </div>
       </header>
       <noscript>
-        <nav className="mobile-nav" aria-label="Navegación sin JavaScript">
-          <a href="/servicios">Servicios</a>
-          <a href="/#filosofia">Filosofía</a>
-          <a href="/trabajos">Portfolio</a>
-          <a href="/contacto">Hablemos</a>
+        <nav className="mobile-nav" aria-label={t.shell.noJsNav}>
+          <a href={localizePath("/servicios", lang)}>{t.nav.services}</a>
+          <a href={localizePath("/filosofia", lang)}>{t.nav.philosophy}</a>
+          <a href={localizePath("/trabajos", lang)}>{t.nav.portfolio}</a>
+          <a href={localizePath("/contacto", lang)}>{t.nav.talk}</a>
+          <a href={alternatePath(path)}>{t.shell.switchLabel}</a>
         </nav>
       </noscript>
       <audio ref={audioRef} loop preload="none">
@@ -542,21 +579,27 @@ export function SiteHeader() {
         inert={!open}
         role="dialog"
         aria-modal="true"
-        aria-label="Menú principal"
+        aria-label={t.shell.mainMenu}
       >
         <div ref={contentRef} className="menu-content">
           <div className="menu-top">
             <div className="menu-bar">
-              <a href="/" className="brand-mark" aria-label="DISAINER, inicio" onClick={close}>
+              <a
+                href={localizePath("/", lang)}
+                className="brand-mark"
+                aria-label={t.shell.homeAria}
+                onClick={close}
+              >
                 <img className="brand-logo" src="/images/logo.png" alt="DISAINER" />
               </a>
               <div className="header-controls">
+                <LangSwitch path={path} />
                 <MusicButton playing={playing} onToggle={toggleMusic} />
                 <button
                   ref={closeRef}
                   type="button"
                   className="menu-toggle"
-                  aria-label="Cerrar menú"
+                  aria-label={t.shell.closeMenu}
                   onClick={close}
                 >
                   <X size={32} strokeWidth={2.5} aria-hidden="true" />
@@ -564,7 +607,7 @@ export function SiteHeader() {
               </div>
             </div>
           </div>
-          <nav className="menu-rows" aria-label="Navegación principal">
+          <nav className="menu-rows" aria-label={t.shell.mainNav}>
             {menuLinks.map((link, i) => (
               <a
                 key={link.href}
@@ -582,7 +625,7 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="menu-foot">
-            <p className="menu-follow">Seguime</p>
+            <p className="menu-follow">{t.shell.follow}</p>
             <div className="menu-social">
               <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                 in
@@ -607,7 +650,12 @@ export function SiteHeader() {
               </a>
             </div>
           </div>
-          <MenuInkCopy layerRef={inkLayerRef} playing={playing} withImage={warm} />
+          <MenuInkCopy
+            layerRef={inkLayerRef}
+            playing={playing}
+            withImage={warm}
+            links={menuLinks}
+          />
         </div>
       </div>
       <div ref={burstRef} className="ink-burst" aria-hidden="true">
@@ -616,17 +664,20 @@ export function SiteHeader() {
     </>
   );
 }
-const footerLinks = [
-  { href: "/", label: "Inicio" },
-  { href: "/filosofia", label: "Filosofía" },
-  { href: "/servicios", label: "Servicios" },
-  { href: "/trabajos", label: "Portfolio" },
-];
+function footerLinksFor(lang: Lang, nav: ReturnType<typeof useCopy>["nav"]) {
+  return [
+    { href: "/", label: nav.home },
+    { href: "/filosofia", label: nav.philosophy },
+    { href: "/servicios", label: nav.services },
+    { href: "/trabajos", label: nav.portfolio },
+  ].map((link) => ({ ...link, href: localizePath(link.href, lang) }));
+}
 
 const footerYear = new Date().getFullYear();
 
 // Flecha para volver arriba: aparece al bajar y se ve bien sobre fondo claro y oscuro.
 function BackToTop() {
+  const t = useCopy();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -640,7 +691,7 @@ function BackToTop() {
     <button
       type="button"
       className={`to-top${visible ? " is-visible" : ""}`}
-      aria-label="Volver arriba"
+      aria-label={t.shell.backToTop}
       tabIndex={visible ? 0 : -1}
       onClick={() => {
         const reduce =
@@ -660,53 +711,54 @@ const footerInk = { gridWidth: 130, dyeScale: 2, radius: 0.04, inkRadius: 0.026 
 // El contenido del footer. Se dibuja dos veces: el real y una copia en negativo (fondo negro, todo en
 // blanco) que queda encima y solo se ve donde pasa la tinta del mouse.
 function FooterPane({ copy = false }: { copy?: boolean }) {
+  const t = useCopy();
+  const lang = useLang();
   return (
     <div className="footer-pane">
       <div className="footer-grid">
         <div className="footer-brand">
           <a
-            href={copy ? undefined : "/"}
+            href={copy ? undefined : localizePath("/", lang)}
             className="footer-wordmark"
-            aria-label={copy ? undefined : "DISAINER, inicio"}
+            aria-label={copy ? undefined : t.shell.homeAria}
           >
             DISAINER
           </a>
-          <p>
-            Elevando marcas mediante el diseño estratégico y la tecnología. Innovación que genera
-            resultados.
-          </p>
-          <p className="footer-place">Zárate, Buenos Aires, Argentina</p>
+          <p>{t.shell.footerTagline}</p>
+          <p className="footer-place">{t.shell.place}</p>
         </div>
-        <nav className="footer-col" aria-label={copy ? undefined : "Enlaces"}>
-          <h2 className="footer-title">Enlaces</h2>
+        <nav className="footer-col" aria-label={copy ? undefined : t.shell.links}>
+          <h2 className="footer-title">{t.shell.links}</h2>
           <ul>
-            {footerLinks.map((link) => (
+            {footerLinksFor(lang, t.nav).map((link) => (
               <li key={link.href}>
                 <a href={copy ? undefined : link.href}>{link.label}</a>
               </li>
             ))}
           </ul>
         </nav>
-        <nav className="footer-col" aria-label={copy ? undefined : "Políticas"}>
-          <h2 className="footer-title">Políticas</h2>
+        <nav className="footer-col" aria-label={copy ? undefined : t.shell.policies}>
+          <h2 className="footer-title">{t.shell.policies}</h2>
           <ul>
-            {policies.map((policy) => (
+            {getPolicies(lang).map((policy) => (
               <li key={policy.slug}>
-                <a href={copy ? undefined : `/politicas/${policy.slug}`}>{policy.title}</a>
+                <a href={copy ? undefined : `${localizePath("/politicas", lang)}/${policy.slug}`}>
+                  {policy.title}
+                </a>
               </li>
             ))}
           </ul>
         </nav>
         <div className="footer-col">
-          <h2 className="footer-title">Hablamos</h2>
+          <h2 className="footer-title">{t.shell.talkTitle}</h2>
           <ul>
             <li>
-              <a href={copy ? undefined : "/contacto"}>Contacto</a>
+              <a href={copy ? undefined : localizePath("/contacto", lang)}>{t.nav.contact}</a>
             </li>
           </ul>
         </div>
         <div className="footer-col footer-social">
-          <h2 className="footer-title">Seguime</h2>
+          <h2 className="footer-title">{t.shell.follow}</h2>
           <div className="social-links">
             <a
               href={copy ? undefined : linkedin}
@@ -747,7 +799,9 @@ function FooterPane({ copy = false }: { copy?: boolean }) {
           </div>
         </div>
       </div>
-      <p className="footer-bottom">© {footerYear} IMDisainer. Todos los derechos reservados.</p>
+      <p className="footer-bottom">
+        © {footerYear} IMDisainer. {t.shell.rights}
+      </p>
       <div className="footer-giant" aria-hidden="true">
         <span>DISAINER</span>
       </div>

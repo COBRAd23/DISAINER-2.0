@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { useCopy } from "@/lib/copy";
+import { localizePath, useLang } from "@/lib/i18n";
 import { approach, createBubbleRenderer, type BubbleState } from "@/lib/ink-bubble";
 
 /**
@@ -7,6 +9,8 @@ import { approach, createBubbleRenderer, type BubbleState } from "@/lib/ink-bubb
  * Con "reducir movimiento" se dibuja quieta.
  */
 export function InkBubble() {
+  const t = useCopy();
+  const lang = useLang();
   const linkRef = useRef<HTMLAnchorElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -98,7 +102,7 @@ export function InkBubble() {
   }, []);
 
   return (
-    <a ref={linkRef} href="/contacto" className="ink-bubble" aria-label="Ir a contacto">
+    <a ref={linkRef} href={localizePath("/contacto", lang)} className="ink-bubble" aria-label={t.common.bubbleAria}>
       <span className="ink-bubble-fallback" aria-hidden="true" />
       <canvas ref={canvasRef} className="ink-bubble-canvas" aria-hidden="true" />
     </a>

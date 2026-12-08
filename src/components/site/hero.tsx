@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { useCopy } from "@/lib/copy";
+import { localizePath, useLang } from "@/lib/i18n";
 import { ArrowUpRight } from "lucide-react";
 import { heroArt, heroVariants } from "@/lib/hero-data";
 import { InkEngine, type InkArt, type InkConfig } from "@/lib/hero-ink";
@@ -26,6 +28,8 @@ function readFocus(el: HTMLElement) {
 }
 
 export function HeroStage() {
+  const t = useCopy();
+  const lang = useLang();
   const stageRef = useRef<HTMLElement>(null);
   const baseRef = useRef<HTMLImageElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -277,7 +281,7 @@ export function HeroStage() {
   }, []);
 
   return (
-    <section className="hero-stage" ref={stageRef} aria-label="Presentación">
+    <section className="hero-stage" ref={stageRef} aria-label={t.hero.aria}>
       <picture>
         <source media="(max-width: 760px)" srcSet={heroArt.mobile.base} />
         <img
@@ -293,19 +297,19 @@ export function HeroStage() {
         />
       </picture>
       <canvas ref={canvasRef} className="hero-canvas" aria-hidden="true" />
-      <h1 className="sr-only">DISAINER — Diseñador gráfico, branding y diseño web en Zárate</h1>
+      <h1 className="sr-only">{t.hero.h1}</h1>
       <div className="hero-copy">
         <p className="hero-tagline">
-          Diseñar es decidir.
+          {t.hero.tagline[0]}
           <br />
-          Lo demás sobra.
+          {t.hero.tagline[1]}
         </p>
         <div className="hero-links">
-          <a className="hero-btn hero-btn-outline" href="/contacto">
-            Hablemos ahora
+          <a className="hero-btn hero-btn-outline" href={localizePath("/contacto", lang)}>
+            {t.hero.talk}
           </a>
-          <a className="hero-btn hero-btn-fill" href="/trabajos">
-            Ver trabajos
+          <a className="hero-btn hero-btn-fill" href={localizePath("/trabajos", lang)}>
+            {t.hero.work}
             <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>

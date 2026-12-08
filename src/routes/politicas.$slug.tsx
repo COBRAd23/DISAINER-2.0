@@ -1,25 +1,21 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PolicyPage } from "@/components/site/policies";
-import { findPolicy } from "@/lib/policies-data";
-import { pageHead } from "@/lib/site-seo";
+import { findPolicyIn } from "@/lib/localized";
+import { policyHead } from "@/lib/page-heads";
 
 export const Route = createFileRoute("/politicas/$slug")({
   loader: ({ params }) => {
-    const policy = findPolicy(params.slug);
+    const policy = findPolicyIn(params.slug, "es");
     if (!policy) throw notFound();
     return { slug: policy.slug };
   },
-  head: ({ loaderData }) => {
-    const policy = loaderData ? findPolicy(loaderData.slug) : undefined;
-    return policy
-      ? pageHead(`${policy.title} — DISAINER`, policy.description, `/politicas/${policy.slug}`)
-      : {};
-  },
+  head: ({ loaderData }) =>
+    policyHead(loaderData ? findPolicyIn(loaderData.slug, "es") : undefined, "es"),
   component: PolicyRoute,
 });
 
 function PolicyRoute() {
   const { slug } = Route.useLoaderData();
-  const policy = findPolicy(slug);
+  const policy = findPolicyIn(slug, "es");
   return policy ? <PolicyPage policy={policy} /> : null;
 }

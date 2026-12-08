@@ -1,4 +1,5 @@
 import { Breadcrumbs, SectionLabel, WhatsAppButton } from "@/components/site/content";
+import { useCopy } from "@/lib/copy";
 import { ContactForm } from "@/components/site/contact-form";
 import { ArrowUpRight } from "lucide-react";
 import { instagram } from "@/lib/site-data";
@@ -11,7 +12,7 @@ export const inkThemeClass = "theme-ink";
  * Script del <head>: si se entra directo a Contacto, la página ya se pinta en negativo desde el primer
  * cuadro, sin un destello beige antes de que cargue el JS.
  */
-export const inkThemeHeadScript = `(function(){try{var p=location.pathname.replace(/\\/+$/,"");if(p==="/contacto")document.documentElement.classList.add("${inkThemeClass}")}catch(e){}})();`;
+export const inkThemeHeadScript = `(function(){try{var p=location.pathname.replace(/\\/+$/,"");if(p==="/contacto"||p==="/en/contact")document.documentElement.classList.add("${inkThemeClass}")}catch(e){}})();`;
 
 export function ContactPage() {
   // Al llegar navegando desde otra página (o al irse), se pone y se saca el negativo.
@@ -20,32 +21,30 @@ export function ContactPage() {
     html.classList.add(inkThemeClass);
     return () => html.classList.remove(inkThemeClass);
   }, []);
+  const t = useCopy();
+  const c = t.contact;
   return (
     <main>
       <section className="page-hero">
-        <Breadcrumbs items={[{ name: "Contacto" }]} />
-        <span className="eyebrow text-primary">Hablemos</span>
+        <Breadcrumbs items={[{ name: c.crumb }]} />
+        <span className="eyebrow text-primary">{c.eyebrow}</span>
         <h1 className="page-title mt-5">
-          Contacto
+          {c.title}
           <span className="text-primary">.</span>
         </h1>
-        <p className="page-intro">
-          Contame qué necesitás y vemos cómo resolverlo. Respuesta directa, sin vueltas.
-        </p>
+        <p className="page-intro">{c.intro}</p>
       </section>
       <section className="section contact-direct">
         <div>
-          <SectionLabel number="01">Directo, sin vueltas</SectionLabel>
+          <SectionLabel number="01">{c.directLabel}</SectionLabel>
           <h2 className="display-heading">
-            Escribime
-            <br />y arrancamos.
+            {c.directTitle[0]}
+            <br />
+            {c.directTitle[1]}
           </h2>
-          <p className="about-copy">
-            Completá el formulario y te respondo por email. Si preferís algo más rápido, escribime
-            directo por WhatsApp o por Instagram.
-          </p>
+          <p className="about-copy">{c.directText}</p>
           <div className="contact-channels">
-            <WhatsAppButton label="Escribir por WhatsApp" />
+            <WhatsAppButton label={c.whatsapp} />
             <a className="inline-link" href={instagram} target="_blank" rel="noopener noreferrer">
               Instagram <ArrowUpRight size={16} aria-hidden="true" />
             </a>

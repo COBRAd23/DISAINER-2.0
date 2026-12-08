@@ -156,6 +156,26 @@
 .music-toggle {
   opacity: 0.75;
 }
+/* Cambio de idioma ES / EN: misma tipografía que la marca, discreto como la música. */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 4px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  opacity: 0.75;
+  transition: opacity 0.25s;
+}
+.lang-switch:hover,
+.lang-switch:focus-visible {
+  opacity: 1;
+}
 .music-toggle.is-playing {
   opacity: 1;
 }
@@ -326,6 +346,7 @@
   padding-inline: var(--menu-pad);
 }
 .menu-panel .menu-toggle,
+.menu-panel .lang-switch,
 .menu-panel .music-toggle {
   color: var(--menu-ink);
 }
@@ -482,6 +503,7 @@
   color: #ffffff;
 }
 .menu-ink-layer .menu-toggle,
+.menu-ink-layer .lang-switch,
 .menu-ink-layer .music-toggle {
   color: #ffffff;
 }
@@ -646,6 +668,7 @@
   filter: brightness(0) invert(0.8);
 }
 .site-header .music-toggle,
+.site-header .lang-switch,
 .site-header .menu-toggle {
   color: var(--bg);
 }
@@ -2760,6 +2783,7 @@ html.theme-ink {
 }
 /* Header y flecha de volver arriba: con "difference", sobre negro el color se ve tal cual */
 html.theme-ink .site-header .music-toggle,
+html.theme-ink .site-header .lang-switch,
 html.theme-ink .site-header .menu-toggle,
 html.theme-ink .to-top {
   color: #cbc4bd;

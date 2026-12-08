@@ -14,6 +14,11 @@ import { Route as ContactoRouteImport } from './routes/contacto'
 import { Route as FilosofiaRouteImport } from './routes/filosofia'
 import { Route as ServiciosRouteImport } from './routes/servicios'
 import { Route as TrabajosRouteImport } from './routes/trabajos'
+import { Route as EnIndexRouteImport } from './routes/en/index'
+import { Route as EnContactRouteImport } from './routes/en/contact'
+import { Route as EnPhilosophyRouteImport } from './routes/en/philosophy'
+import { Route as EnServicesRouteImport } from './routes/en/services'
+import { Route as EnWorkRouteImport } from './routes/en/work'
 import { Route as PoliticasIndexRouteImport } from './routes/politicas.index'
 import { Route as PoliticasSlugRouteImport } from './routes/politicas.$slug'
 import { Route as ServiciosBrandingRouteImport } from './routes/servicios_.branding'
@@ -22,6 +27,14 @@ import { Route as ServiciosDisenoWebRouteImport } from './routes/servicios_.dise
 import { Route as ServiciosSocialMediaRouteImport } from './routes/servicios_.social-media'
 import { Route as ServiciosUxUiRouteImport } from './routes/servicios_.ux-ui'
 import { Route as TrabajosSlugRouteImport } from './routes/trabajos_.$slug'
+import { Route as EnPoliciesIndexRouteImport } from './routes/en/policies.index'
+import { Route as EnPoliciesSlugRouteImport } from './routes/en/policies.$slug'
+import { Route as EnServicesBrandingRouteImport } from './routes/en/services_.branding'
+import { Route as EnServicesGraphicDesignRouteImport } from './routes/en/services_.graphic-design'
+import { Route as EnServicesSocialMediaRouteImport } from './routes/en/services_.social-media'
+import { Route as EnServicesUxUiRouteImport } from './routes/en/services_.ux-ui'
+import { Route as EnServicesWebDesignRouteImport } from './routes/en/services_.web-design'
+import { Route as EnWorkSlugRouteImport } from './routes/en/work_.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +59,31 @@ const ServiciosRoute = ServiciosRouteImport.update({
 const TrabajosRoute = TrabajosRouteImport.update({
   id: '/trabajos',
   path: '/trabajos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnIndexRoute = EnIndexRouteImport.update({
+  id: '/en/',
+  path: '/en/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnContactRoute = EnContactRouteImport.update({
+  id: '/en/contact',
+  path: '/en/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnPhilosophyRoute = EnPhilosophyRouteImport.update({
+  id: '/en/philosophy',
+  path: '/en/philosophy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnServicesRoute = EnServicesRouteImport.update({
+  id: '/en/services',
+  path: '/en/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnWorkRoute = EnWorkRouteImport.update({
+  id: '/en/work',
+  path: '/en/work',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PoliticasIndexRoute = PoliticasIndexRouteImport.update({
@@ -88,6 +126,46 @@ const TrabajosSlugRoute = TrabajosSlugRouteImport.update({
   path: '/trabajos/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnPoliciesIndexRoute = EnPoliciesIndexRouteImport.update({
+  id: '/en/policies/',
+  path: '/en/policies/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnPoliciesSlugRoute = EnPoliciesSlugRouteImport.update({
+  id: '/en/policies/$slug',
+  path: '/en/policies/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnServicesBrandingRoute = EnServicesBrandingRouteImport.update({
+  id: '/en/services_/branding',
+  path: '/en/services/branding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnServicesGraphicDesignRoute = EnServicesGraphicDesignRouteImport.update({
+  id: '/en/services_/graphic-design',
+  path: '/en/services/graphic-design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnServicesSocialMediaRoute = EnServicesSocialMediaRouteImport.update({
+  id: '/en/services_/social-media',
+  path: '/en/services/social-media',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnServicesUxUiRoute = EnServicesUxUiRouteImport.update({
+  id: '/en/services_/ux-ui',
+  path: '/en/services/ux-ui',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnServicesWebDesignRoute = EnServicesWebDesignRouteImport.update({
+  id: '/en/services_/web-design',
+  path: '/en/services/web-design',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnWorkSlugRoute = EnWorkSlugRouteImport.update({
+  id: '/en/work_/$slug',
+  path: '/en/work/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -95,6 +173,10 @@ export interface FileRoutesByFullPath {
   '/filosofia': typeof FilosofiaRoute
   '/servicios': typeof ServiciosRoute
   '/trabajos': typeof TrabajosRoute
+  '/en/contact': typeof EnContactRoute
+  '/en/philosophy': typeof EnPhilosophyRoute
+  '/en/services': typeof EnServicesRoute
+  '/en/work': typeof EnWorkRoute
   '/politicas/$slug': typeof PoliticasSlugRoute
   '/servicios/branding': typeof ServiciosBrandingRoute
   '/servicios/diseno-grafico': typeof ServiciosDisenoGraficoRoute
@@ -102,7 +184,16 @@ export interface FileRoutesByFullPath {
   '/servicios/social-media': typeof ServiciosSocialMediaRoute
   '/servicios/ux-ui': typeof ServiciosUxUiRoute
   '/trabajos/$slug': typeof TrabajosSlugRoute
+  '/en/': typeof EnIndexRoute
   '/politicas/': typeof PoliticasIndexRoute
+  '/en/policies/$slug': typeof EnPoliciesSlugRoute
+  '/en/services/branding': typeof EnServicesBrandingRoute
+  '/en/services/graphic-design': typeof EnServicesGraphicDesignRoute
+  '/en/services/social-media': typeof EnServicesSocialMediaRoute
+  '/en/services/ux-ui': typeof EnServicesUxUiRoute
+  '/en/services/web-design': typeof EnServicesWebDesignRoute
+  '/en/work/$slug': typeof EnWorkSlugRoute
+  '/en/policies/': typeof EnPoliciesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -110,6 +201,10 @@ export interface FileRoutesByTo {
   '/filosofia': typeof FilosofiaRoute
   '/servicios': typeof ServiciosRoute
   '/trabajos': typeof TrabajosRoute
+  '/en/contact': typeof EnContactRoute
+  '/en/philosophy': typeof EnPhilosophyRoute
+  '/en/services': typeof EnServicesRoute
+  '/en/work': typeof EnWorkRoute
   '/politicas/$slug': typeof PoliticasSlugRoute
   '/servicios/branding': typeof ServiciosBrandingRoute
   '/servicios/diseno-grafico': typeof ServiciosDisenoGraficoRoute
@@ -117,7 +212,16 @@ export interface FileRoutesByTo {
   '/servicios/social-media': typeof ServiciosSocialMediaRoute
   '/servicios/ux-ui': typeof ServiciosUxUiRoute
   '/trabajos/$slug': typeof TrabajosSlugRoute
+  '/en': typeof EnIndexRoute
   '/politicas': typeof PoliticasIndexRoute
+  '/en/policies/$slug': typeof EnPoliciesSlugRoute
+  '/en/services/branding': typeof EnServicesBrandingRoute
+  '/en/services/graphic-design': typeof EnServicesGraphicDesignRoute
+  '/en/services/social-media': typeof EnServicesSocialMediaRoute
+  '/en/services/ux-ui': typeof EnServicesUxUiRoute
+  '/en/services/web-design': typeof EnServicesWebDesignRoute
+  '/en/work/$slug': typeof EnWorkSlugRoute
+  '/en/policies': typeof EnPoliciesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -126,6 +230,10 @@ export interface FileRoutesById {
   '/filosofia': typeof FilosofiaRoute
   '/servicios': typeof ServiciosRoute
   '/trabajos': typeof TrabajosRoute
+  '/en/contact': typeof EnContactRoute
+  '/en/philosophy': typeof EnPhilosophyRoute
+  '/en/services': typeof EnServicesRoute
+  '/en/work': typeof EnWorkRoute
   '/politicas/$slug': typeof PoliticasSlugRoute
   '/servicios_/branding': typeof ServiciosBrandingRoute
   '/servicios_/diseno-grafico': typeof ServiciosDisenoGraficoRoute
@@ -133,7 +241,16 @@ export interface FileRoutesById {
   '/servicios_/social-media': typeof ServiciosSocialMediaRoute
   '/servicios_/ux-ui': typeof ServiciosUxUiRoute
   '/trabajos_/$slug': typeof TrabajosSlugRoute
+  '/en/': typeof EnIndexRoute
   '/politicas/': typeof PoliticasIndexRoute
+  '/en/policies/$slug': typeof EnPoliciesSlugRoute
+  '/en/services_/branding': typeof EnServicesBrandingRoute
+  '/en/services_/graphic-design': typeof EnServicesGraphicDesignRoute
+  '/en/services_/social-media': typeof EnServicesSocialMediaRoute
+  '/en/services_/ux-ui': typeof EnServicesUxUiRoute
+  '/en/services_/web-design': typeof EnServicesWebDesignRoute
+  '/en/work_/$slug': typeof EnWorkSlugRoute
+  '/en/policies/': typeof EnPoliciesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -143,6 +260,10 @@ export interface FileRouteTypes {
     | '/filosofia'
     | '/servicios'
     | '/trabajos'
+    | '/en/contact'
+    | '/en/philosophy'
+    | '/en/services'
+    | '/en/work'
     | '/politicas/$slug'
     | '/servicios/branding'
     | '/servicios/diseno-grafico'
@@ -150,7 +271,16 @@ export interface FileRouteTypes {
     | '/servicios/social-media'
     | '/servicios/ux-ui'
     | '/trabajos/$slug'
+    | '/en/'
     | '/politicas/'
+    | '/en/policies/$slug'
+    | '/en/services/branding'
+    | '/en/services/graphic-design'
+    | '/en/services/social-media'
+    | '/en/services/ux-ui'
+    | '/en/services/web-design'
+    | '/en/work/$slug'
+    | '/en/policies/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -158,6 +288,10 @@ export interface FileRouteTypes {
     | '/filosofia'
     | '/servicios'
     | '/trabajos'
+    | '/en/contact'
+    | '/en/philosophy'
+    | '/en/services'
+    | '/en/work'
     | '/politicas/$slug'
     | '/servicios/branding'
     | '/servicios/diseno-grafico'
@@ -165,7 +299,16 @@ export interface FileRouteTypes {
     | '/servicios/social-media'
     | '/servicios/ux-ui'
     | '/trabajos/$slug'
+    | '/en'
     | '/politicas'
+    | '/en/policies/$slug'
+    | '/en/services/branding'
+    | '/en/services/graphic-design'
+    | '/en/services/social-media'
+    | '/en/services/ux-ui'
+    | '/en/services/web-design'
+    | '/en/work/$slug'
+    | '/en/policies'
   id:
     | '__root__'
     | '/'
@@ -173,6 +316,10 @@ export interface FileRouteTypes {
     | '/filosofia'
     | '/servicios'
     | '/trabajos'
+    | '/en/contact'
+    | '/en/philosophy'
+    | '/en/services'
+    | '/en/work'
     | '/politicas/$slug'
     | '/servicios_/branding'
     | '/servicios_/diseno-grafico'
@@ -180,7 +327,16 @@ export interface FileRouteTypes {
     | '/servicios_/social-media'
     | '/servicios_/ux-ui'
     | '/trabajos_/$slug'
+    | '/en/'
     | '/politicas/'
+    | '/en/policies/$slug'
+    | '/en/services_/branding'
+    | '/en/services_/graphic-design'
+    | '/en/services_/social-media'
+    | '/en/services_/ux-ui'
+    | '/en/services_/web-design'
+    | '/en/work_/$slug'
+    | '/en/policies/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -189,6 +345,10 @@ export interface RootRouteChildren {
   FilosofiaRoute: typeof FilosofiaRoute
   ServiciosRoute: typeof ServiciosRoute
   TrabajosRoute: typeof TrabajosRoute
+  EnContactRoute: typeof EnContactRoute
+  EnPhilosophyRoute: typeof EnPhilosophyRoute
+  EnServicesRoute: typeof EnServicesRoute
+  EnWorkRoute: typeof EnWorkRoute
   PoliticasSlugRoute: typeof PoliticasSlugRoute
   ServiciosBrandingRoute: typeof ServiciosBrandingRoute
   ServiciosDisenoGraficoRoute: typeof ServiciosDisenoGraficoRoute
@@ -196,7 +356,16 @@ export interface RootRouteChildren {
   ServiciosSocialMediaRoute: typeof ServiciosSocialMediaRoute
   ServiciosUxUiRoute: typeof ServiciosUxUiRoute
   TrabajosSlugRoute: typeof TrabajosSlugRoute
+  EnIndexRoute: typeof EnIndexRoute
   PoliticasIndexRoute: typeof PoliticasIndexRoute
+  EnPoliciesSlugRoute: typeof EnPoliciesSlugRoute
+  EnServicesBrandingRoute: typeof EnServicesBrandingRoute
+  EnServicesGraphicDesignRoute: typeof EnServicesGraphicDesignRoute
+  EnServicesSocialMediaRoute: typeof EnServicesSocialMediaRoute
+  EnServicesUxUiRoute: typeof EnServicesUxUiRoute
+  EnServicesWebDesignRoute: typeof EnServicesWebDesignRoute
+  EnWorkSlugRoute: typeof EnWorkSlugRoute
+  EnPoliciesIndexRoute: typeof EnPoliciesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -234,6 +403,41 @@ declare module '@tanstack/react-router' {
       path: '/trabajos'
       fullPath: '/trabajos'
       preLoaderRoute: typeof TrabajosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/': {
+      id: '/en/'
+      path: '/en'
+      fullPath: '/en/'
+      preLoaderRoute: typeof EnIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/contact': {
+      id: '/en/contact'
+      path: '/en/contact'
+      fullPath: '/en/contact'
+      preLoaderRoute: typeof EnContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/philosophy': {
+      id: '/en/philosophy'
+      path: '/en/philosophy'
+      fullPath: '/en/philosophy'
+      preLoaderRoute: typeof EnPhilosophyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/services': {
+      id: '/en/services'
+      path: '/en/services'
+      fullPath: '/en/services'
+      preLoaderRoute: typeof EnServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/work': {
+      id: '/en/work'
+      path: '/en/work'
+      fullPath: '/en/work'
+      preLoaderRoute: typeof EnWorkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/politicas/': {
@@ -292,6 +496,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrabajosSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/policies/': {
+      id: '/en/policies/'
+      path: '/en/policies'
+      fullPath: '/en/policies/'
+      preLoaderRoute: typeof EnPoliciesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/policies/$slug': {
+      id: '/en/policies/$slug'
+      path: '/en/policies/$slug'
+      fullPath: '/en/policies/$slug'
+      preLoaderRoute: typeof EnPoliciesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/services_/branding': {
+      id: '/en/services_/branding'
+      path: '/en/services/branding'
+      fullPath: '/en/services/branding'
+      preLoaderRoute: typeof EnServicesBrandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/services_/graphic-design': {
+      id: '/en/services_/graphic-design'
+      path: '/en/services/graphic-design'
+      fullPath: '/en/services/graphic-design'
+      preLoaderRoute: typeof EnServicesGraphicDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/services_/social-media': {
+      id: '/en/services_/social-media'
+      path: '/en/services/social-media'
+      fullPath: '/en/services/social-media'
+      preLoaderRoute: typeof EnServicesSocialMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/services_/ux-ui': {
+      id: '/en/services_/ux-ui'
+      path: '/en/services/ux-ui'
+      fullPath: '/en/services/ux-ui'
+      preLoaderRoute: typeof EnServicesUxUiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/services_/web-design': {
+      id: '/en/services_/web-design'
+      path: '/en/services/web-design'
+      fullPath: '/en/services/web-design'
+      preLoaderRoute: typeof EnServicesWebDesignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/work_/$slug': {
+      id: '/en/work_/$slug'
+      path: '/en/work/$slug'
+      fullPath: '/en/work/$slug'
+      preLoaderRoute: typeof EnWorkSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -301,6 +561,10 @@ const rootRouteChildren: RootRouteChildren = {
   FilosofiaRoute: FilosofiaRoute,
   ServiciosRoute: ServiciosRoute,
   TrabajosRoute: TrabajosRoute,
+  EnContactRoute: EnContactRoute,
+  EnPhilosophyRoute: EnPhilosophyRoute,
+  EnServicesRoute: EnServicesRoute,
+  EnWorkRoute: EnWorkRoute,
   PoliticasSlugRoute: PoliticasSlugRoute,
   ServiciosBrandingRoute: ServiciosBrandingRoute,
   ServiciosDisenoGraficoRoute: ServiciosDisenoGraficoRoute,
@@ -308,7 +572,16 @@ const rootRouteChildren: RootRouteChildren = {
   ServiciosSocialMediaRoute: ServiciosSocialMediaRoute,
   ServiciosUxUiRoute: ServiciosUxUiRoute,
   TrabajosSlugRoute: TrabajosSlugRoute,
+  EnIndexRoute: EnIndexRoute,
   PoliticasIndexRoute: PoliticasIndexRoute,
+  EnPoliciesSlugRoute: EnPoliciesSlugRoute,
+  EnServicesBrandingRoute: EnServicesBrandingRoute,
+  EnServicesGraphicDesignRoute: EnServicesGraphicDesignRoute,
+  EnServicesSocialMediaRoute: EnServicesSocialMediaRoute,
+  EnServicesUxUiRoute: EnServicesUxUiRoute,
+  EnServicesWebDesignRoute: EnServicesWebDesignRoute,
+  EnWorkSlugRoute: EnWorkSlugRoute,
+  EnPoliciesIndexRoute: EnPoliciesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

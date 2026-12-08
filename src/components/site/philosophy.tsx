@@ -1,6 +1,9 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, Breadcrumbs, FinalCta, SectionLabel } from "@/components/site/content";
-import { philosophy } from "@/lib/philosophy-data";
+import { useCopy } from "@/lib/copy";
+import { localizePath, useLang, type Lang } from "@/lib/i18n";
+import { getPhilosophy } from "@/lib/localized";
+import { philosophy as basePhilosophy } from "@/lib/philosophy-data";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -10,7 +13,7 @@ export function daysSince(start: string, now: Date = new Date()) {
   return Math.max(0, Math.floor((now.getTime() - from.getTime()) / 86400000));
 }
 
-const formatDays = (n: number) => n.toLocaleString("es-AR");
+const formatDays = (n: number, lang: Lang = "es") => n.toLocaleString(lang === "en" ? "en-US" : "es-AR");
 
 /**
  * Los días de oficio: el número real (desde philosophy.careerStart) y, cuando aparece en pantalla,
@@ -18,7 +21,8 @@ const formatDays = (n: number) => n.toLocaleString("es-AR");
  */
 function DaysCount() {
   const ref = useRef<HTMLElement>(null);
-  const total = daysSince(philosophy.careerStart);
+  const lang = useLang();
+  const total = daysSince(basePhilosophy.careerStart);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver !== "function") return;
@@ -30,7 +34,7 @@ function DaysCount() {
       const frame = (now: number) => {
         const t = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - t, 4);
-        el.textContent = formatDays(Math.round(total * eased));
+        el.textContent = formatDays(Math.round(total * eased), lang);
         if (t < 1) raf = requestAnimationFrame(frame);
       };
       raf = requestAnimationFrame(frame);
@@ -46,22 +50,26 @@ function DaysCount() {
       observer.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [total]);
+  }, [total, lang]);
   return (
     <dt ref={ref} suppressHydrationWarning>
-      {formatDays(total)}
+      {formatDays(total, lang)}
     </dt>
   );
 }
 
 export function PhilosophyPage() {
+  const t = useCopy();
+  const lang = useLang();
+  const philosophy = getPhilosophy(lang);
+  const c = t.philosophy;
   return (
     <main>
       <section className="page-hero">
-        <Breadcrumbs items={[{ name: "Filosofía" }]} />
-        <span className="eyebrow text-primary">Detrás de DISAINER</span>
+        <Breadcrumbs items={[{ name: t.nav.philosophy }]} />
+        <span className="eyebrow text-primary">{c.eyebrow}</span>
         <h1 className="page-title mt-5">
-          Filosofía
+          {c.title}
           <span className="text-primary">.</span>
         </h1>
         <p className="page-intro">{philosophy.intro}</p>
@@ -69,16 +77,17 @@ export function PhilosophyPage() {
 
       <section className="section about-layout" id="quien-soy">
         <div>
-          <SectionLabel number="01">Quién soy</SectionLabel>
+          <SectionLabel number="01">{c.whoLabel}</SectionLabel>
           <h2 className="display-heading">
-            Soy Agustín.
+            {c.whoTitle[0]}
             <br />
-            Diseñador Gráfico.
+            {c.whoTitle[1]}
           </h2>
         </div>
         <div>
           <div className="experience">
-            Mi<span className="text-foreground"> historia.</span>
+            {c.story[0]}
+            <span className="text-foreground">{c.story[1]}</span>
           </div>
           <div className="about-copy">
             {philosophy.who.map((text) => (
@@ -97,8 +106,8 @@ export function PhilosophyPage() {
       </section>
 
       <section className="section" id="principios">
-        <SectionLabel number="02">Lo que creo</SectionLabel>
-        <h2 className="display-heading mb-9">Seis ideas que no negocio.</h2>
+        <SectionLabel number="02">{c.believeLabel}</SectionLabel>
+        <h2 className="display-heading mb-9">{c.believeTitle}</h2>
         <div className="principles-grid">
           {philosophy.principles.map((item, i) => (
             <div className="process-step" key={item.title}>
@@ -111,8 +120,8 @@ export function PhilosophyPage() {
       </section>
 
       <section className="section" id="camino">
-        <SectionLabel number="03">El camino</SectionLabel>
-        <h2 className="display-heading mb-9">Del papel a la pantalla.</h2>
+        <SectionLabel number="03">{c.pathLabel}</SectionLabel>
+        <h2 className="display-heading mb-9">{c.pathTitle}</h2>
         <div className="path-grid">
           {philosophy.path.map((item, i) => (
             <div className="process-step" key={item.title}>
@@ -126,24 +135,27 @@ export function PhilosophyPage() {
 
       <section className="section phi-practice" id="en-la-practica">
         <div>
-          <SectionLabel number="04">En la práctica</SectionLabel>
+          <SectionLabel number="04">{c.practiceLabel}</SectionLabel>
           <h2 className="display-heading">
-            De las ideas
+            {c.practiceTitle[0]}
             <br />
-            al trabajo diario.
+            {c.practiceTitle[1]}
           </h2>
         </div>
         <div>
           <p className="about-copy">{philosophy.practice}</p>
           <div className="phi-links">
-            <a className="inline-link" href="/politicas/filosofia-de-trabajo">
-              Filosofía de Trabajo <ArrowUpRight size={16} />
+            <a
+              className="inline-link"
+              href={localizePath("/politicas/filosofia-de-trabajo", lang)}
+            >
+              {c.workPhilosophy} <ArrowUpRight size={16} />
             </a>
-            <a className="inline-link" href="/servicios">
-              Ver servicios <ArrowUpRight size={16} />
+            <a className="inline-link" href={localizePath("/servicios", lang)}>
+              {c.seeServices} <ArrowUpRight size={16} />
             </a>
-            <a className="inline-link" href="/trabajos">
-              Ver trabajos <ArrowUpRight size={16} />
+            <a className="inline-link" href={localizePath("/trabajos", lang)}>
+              {c.seeWorks} <ArrowUpRight size={16} />
             </a>
           </div>
         </div>

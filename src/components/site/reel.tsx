@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useCopy } from "@/lib/copy";
 import { coverRect } from "@/lib/hero-ink";
 import { reelFrame, reelProgress, screenOrigin, subte } from "@/lib/reel-scroll";
 import { useInkReveal } from "@/lib/use-ink-reveal";
@@ -29,6 +30,7 @@ const pct = (v: number) => `${(v * 100).toFixed(4)}%`;
  * quieto, con el video pausado y sin tinta.
  */
 export function ReelSection() {
+  const t = useCopy();
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -169,7 +171,7 @@ export function ReelSection() {
           ref={sceneRef}
           className="reel-scene"
           role="img"
-          aria-label="Reel de trabajos de DISAINER en un cartel del subte: Hierro Negro, DAAB, Alés, Laurel, Wonder, Que Sea Masa, Nico Saya, El Nuevo Mucamo y Kamala"
+          aria-label={t.reel.aria}
           style={{ transformOrigin: `${pct(screenOrigin.x)} ${pct(screenOrigin.y)}` }}
         >
           <img

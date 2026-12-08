@@ -1,8 +1,10 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { TopicSelect } from "@/components/site/topic-select";
+import { useCopy } from "@/lib/copy";
+import { localizePath, useLang, type Lang } from "@/lib/i18n";
 import {
-  contactTopics,
+  contactTopicsFor,
   isDev,
   sendContact,
   validateContact,
@@ -22,8 +24,11 @@ export function ContactForm({
   send = sendContact,
 }: {
   /** Función de envío (se puede reemplazar en las pruebas). */
-  send?: (data: ContactData, options?: { startedAt?: number }) => Promise<SendResult>;
+  send?: (data: ContactData, options?: { startedAt?: number; lang?: Lang }) => Promise<SendResult>;
 }) {
+  const t = useCopy();
+  const f = t.form;
+  const lang = useLang();
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const startedAt = useRef(Date.now());
@@ -41,7 +46,7 @@ export function ContactForm({
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
-    const found = validateContact(values);
+    const found = validateContact(values, lang);
     if (Object.keys(found).length > 0) {
       setErrors(found);
       const first = order.find((field) => found[field]);
@@ -49,7 +54,7 @@ export function ContactForm({
       return;
     }
     setStatus("sending");
-    const result = await send(values, { startedAt: startedAt.current });
+    const result = await send(values, { startedAt: startedAt.current, lang });
     if (result.ok) {
       setStatus("sent");
       setValues(empty);
@@ -67,11 +72,11 @@ export function ContactForm({
   if (status === "sent") {
     return (
       <div className="contact-status is-ok" role="status">
-        <h3>¡Gracias! Recibí tu mensaje.</h3>
-        <p>Te respondo por email a la brevedad. Si es urgente, escribime por WhatsApp.</p>
+        <h3>{f.thanks}</h3>
+        <p>{f.thanksText}</p>
         <div className="contact-status-actions">
           <a className="inline-link" href={whatsapp} target="_blank" rel="noopener noreferrer">
-            Escribir por WhatsApp <ArrowUpRight size={16} aria-hidden="true" />
+            {t.contact.whatsapp} <ArrowUpRight size={16} aria-hidden="true" />
           </a>
           <button
             type="button"
@@ -81,7 +86,7 @@ export function ContactForm({
               setStatus("idle");
             }}
           >
-            Enviar otro mensaje
+            {f.another}
           </button>
         </div>
       </div>
@@ -121,7 +126,7 @@ export function ContactForm({
 
   return (
     <form className="contact-form" ref={formRef} onSubmit={onSubmit} noValidate>
-      {field("name", "Nombre", (props) => (
+      {field("name", f.name, (props) => (
         <input
           {...props}
           type="text"
@@ -131,7 +136,7 @@ export function ContactForm({
           onChange={(event) => set("name", event.target.value)}
         />
       ))}
-      {field("email", "Email", (props) => (
+      {field("email", f.email, (props) => (
         <input
           {...props}
           type="email"
@@ -142,19 +147,19 @@ export function ContactForm({
           onChange={(event) => set("email", event.target.value)}
         />
       ))}
-      {field("topic", "Consulta", (props) => (
+      {field("topic", f.topic, (props) => (
         <TopicSelect
           id={props.id}
           name="topic"
           value={values.topic}
-          options={contactTopics}
-          placeholder="Elegí una opción"
+          options={contactTopicsFor(lang)}
+          placeholder={f.choose}
           onChange={(topic) => set("topic", topic)}
           invalid={Boolean(errors.topic)}
           describedBy={props["aria-describedby"]}
         />
       ))}
-      {field("message", "Mensaje", (props) => (
+      {field("message", f.message, (props) => (
         <textarea
           {...props}
           rows={5}
@@ -166,7 +171,7 @@ export function ContactForm({
 
       {/* Campo trampa para bots: las personas no lo ven ni lo completan. */}
       <div className="hp" aria-hidden="true">
-        <label htmlFor={id("website")}>No completar</label>
+        <label htmlFor={id("website")}>{f.honeypot}</label>
         <input
           id={id("website")}
           name="website"
@@ -181,23 +186,25 @@ export function ContactForm({
       {status === "error" && (
         <div className="contact-status is-error" role="alert">
           <p>
-            No pude enviar el mensaje. Probá de nuevo en un rato o escribime directo por{" "}
+            {f.errorBefore}{" "}
             <a href={whatsapp} target="_blank" rel="noopener noreferrer">
               WhatsApp
             </a>
             .
           </p>
-          {isDev && detail && <p className="contact-detail">Solo en desarrollo: {detail}</p>}
+          {isDev && detail && <p className="contact-detail">
+              {f.devOnly} {detail}
+            </p>}
         </div>
       )}
 
       <button type="submit" className="contact-submit" disabled={status === "sending"}>
-        {status === "sending" ? "Enviando…" : "Enviar mensaje"}
+        {status === "sending" ? f.sending : f.send}
         <ArrowUpRight size={18} aria-hidden="true" />
       </button>
       <p className="contact-note">
-        Tus datos se usan solo para responderte. Más en la{" "}
-        <a href="/politicas/politica-de-privacidad">Política de Privacidad</a>.
+        {f.noteBefore}{" "}
+        <a href={localizePath("/politicas/politica-de-privacidad", lang)}>{f.privacy}</a>.
       </p>
     </form>
   );

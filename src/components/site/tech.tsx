@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useCopy } from "@/lib/copy";
 import { SectionLabel } from "@/components/site/content";
 import { tools, type ToolIcon } from "@/lib/tech-data";
 
@@ -24,6 +25,7 @@ function ToolMark({ icon }: { icon: ToolIcon }) {
 }
 
 export function TechSection() {
+  const t = useCopy();
   const viewRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
 
@@ -116,12 +118,12 @@ export function TechSection() {
     <section className="tech-band" aria-labelledby="tech-title">
       <div className="tech-pane">
         <div className="tech-inner">
-          <SectionLabel number="05">Herramientas</SectionLabel>
+          <SectionLabel number="05">{t.tech.label}</SectionLabel>
           <h2 id="tech-title" className="display-heading tech-title">
-            Tecnologías.
+            {t.tech.title}
           </h2>
           <p className="sr-only">
-            Herramientas que uso: {tools.map((tool) => tool.name).join(", ")}.
+            {t.tech.srIntro} {tools.map((tool) => tool.name).join(", ")}.
           </p>
         </div>
         <div className="tech-marquee" ref={viewRef} aria-hidden="true">

@@ -7,34 +7,31 @@ import { ProcessPath } from "@/components/site/process-path";
 import { RelatedTiles } from "@/components/site/related";
 import { RelatedSites } from "@/components/site/related-sites";
 import { webServiceSlug } from "@/lib/web-projects";
-import {
-  projects,
-  services,
-  whatsapp,
-  process,
-  serviceFaqs,
-  showSampleNotes,
-  type Project,
-  type Service,
-} from "@/lib/site-data";
+import { useCopy } from "@/lib/copy";
+import { localizePath, useLang } from "@/lib/i18n";
+import { getProcess, getProjects, getServiceFaqs, getServices } from "@/lib/localized";
+import { whatsapp, showSampleNotes, type Project, type Service } from "@/lib/site-data";
 
-function coverAlt(project: Project) {
-  return showSampleNotes
-    ? `Imagen de muestra para la identidad visual de ${project.name}`
-    : `Identidad visual de ${project.name}`;
+function useAlts() {
+  const t = useCopy();
+  return {
+    cover: (project: Project) =>
+      showSampleNotes
+        ? `Imagen de muestra para la identidad visual de ${project.name}`
+        : t.common.coverAlt(project.name),
+    row: (project: Project) =>
+      showSampleNotes
+        ? `Muestra de identidad de marca de ${project.name}`
+        : t.common.rowAlt(project.name),
+  };
 }
 
-function rowAlt(project: Project) {
-  return showSampleNotes
-    ? `Muestra de identidad de marca de ${project.name}`
-    : `Identidad de marca de ${project.name}`;
-}
-
-export function WhatsAppButton({ label = "Hablemos de tu proyecto" }: { label?: string }) {
+export function WhatsAppButton({ label }: { label?: string }) {
+  const t = useCopy();
   return (
     <Button asChild variant="cta" size="cta">
       <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-        {label}
+        {label ?? t.common.whatsapp}
         <ArrowUpRight />
       </a>
     </Button>
@@ -49,9 +46,11 @@ export function SectionLabel({ number, children }: { number: string; children: R
   );
 }
 export function Breadcrumbs({ items }: { items: { name: string; href?: string }[] }) {
+  const t = useCopy();
+  const lang = useLang();
   return (
-    <nav className="breadcrumbs" aria-label="Ruta de navegación">
-      <a href="/">Inicio</a>
+    <nav className="breadcrumbs" aria-label={t.common.breadcrumbAria}>
+      <a href={localizePath("/", lang)}>{t.nav.home}</a>
       {items.map((item, i) => (
         <span key={i} className="contents">
           <span aria-hidden="true">/</span>
@@ -92,17 +91,19 @@ export function Faqs({ items }: { items: { question: string; answer: string }[] 
  * derecha, una burbuja de tinta negra que se mueve, brilla y también lleva a Contacto.
  */
 export function FinalCta() {
+  const t = useCopy();
+  const [first, second, third] = t.common.ctaLines;
   return (
     <section className="section final-cta">
       <div className="final-cta-copy">
-        <SectionLabel number="↗">El próximo paso</SectionLabel>
+        <SectionLabel number="↗">{t.common.nextStep}</SectionLabel>
         <h2>
-          ACTIVAMOS?
+          {first}
           <br />
           <span>
-            HAGAMOS ALGO
+            {second}
             <br />
-            QUE DESTAQUE!
+            {third}
           </span>
         </h2>
         <WhatsAppButton />
@@ -138,10 +139,15 @@ function ServiceMark({ slug }: { slug: string }) {
 }
 
 export function ServiceCards() {
+  const lang = useLang();
   return (
     <div className="services-grid">
-      {services.map((service) => (
-        <a href={`/servicios/${service.slug}`} className="service-item" key={service.slug}>
+      {getServices(lang).map((service) => (
+        <a
+          href={localizePath(`/servicios/${service.slug}`, lang)}
+          className="service-item"
+          key={service.slug}
+        >
           <div className="service-item-head">
             <span className="eyebrow">{service.number} /</span>
             <ServiceMark slug={service.slug} />
@@ -163,11 +169,13 @@ export function ProjectCard({
   heading?: "h2" | "h3";
 }) {
   const Heading = heading;
+  const lang = useLang();
+  const alts = useAlts();
   return (
-    <a href={`/trabajos/${project.slug}`} className="project-card">
+    <a href={localizePath(`/trabajos/${project.slug}`, lang)} className="project-card">
       <img
         src={`/images/${project.slug}-cover.webp`}
-        alt={coverAlt(project)}
+        alt={alts.cover(project)}
         width={1200}
         height={900}
         loading={first ? "eager" : "lazy"}
@@ -188,8 +196,9 @@ const worksMedia = "(hover: hover) and (min-width: 761px)";
 const hiddenInk = "inset(0 100% 0 0)";
 
 function WorkRow({ project, index }: { project: Project; index: number }) {
+  const lang = useLang();
   return (
-    <a className="work-row" href={`/trabajos/${project.slug}`}>
+    <a className="work-row" href={localizePath(`/trabajos/${project.slug}`, lang)}>
       <span className="work-number">{`0${index + 1}`}</span>
       <h3>{project.name}</h3>
       <p>{project.description}</p>
@@ -201,12 +210,13 @@ function WorkRow({ project, index }: { project: Project; index: number }) {
 // Copia de una fila con su portada: va en una capa encima de la lista y solo se ve donde pasa la tinta.
 function WorkInkRow({ project, index }: { project: Project; index: number }) {
   const number = `0${index + 1}`;
+  const alts = useAlts();
   return (
     <div className="work-ink-row">
       <img
         className="work-image"
         src={`/images/${project.slug}-cover.webp`}
-        alt={rowAlt(project)}
+        alt={alts.row(project)}
         width={1200}
         height={900}
         loading={index === 0 ? "eager" : "lazy"}
@@ -225,7 +235,7 @@ function WorkInkRow({ project, index }: { project: Project; index: number }) {
 export function FeaturedWorks() {
   const listRef = useRef<HTMLDivElement>(null);
   const layerRef = useRef<HTMLDivElement>(null);
-  const shown = projects.slice(0, 5);
+  const shown = getProjects(useLang()).slice(0, 5);
 
   // Fila que está bajo el mouse: su portada se acerca un poco y se mueve según la altura del mouse.
   useEffect(() => {
@@ -346,6 +356,8 @@ export function RelatedWorks({
   projects: Project[];
   heading?: "h2" | "h3";
 }) {
+  const lang = useLang();
+  const alts = useAlts();
   return (
     <RelatedTiles
       heading={heading}
@@ -354,31 +366,42 @@ export function RelatedWorks({
         name: project.name,
         category: project.category,
         cover: `/images/${project.slug}-cover.webp`,
-        alt: coverAlt(project),
-        href: `/trabajos/${project.slug}`,
+        alt: alts.cover(project),
+        href: localizePath(`/trabajos/${project.slug}`, lang),
       }))}
     />
   );
 }
 
-export function ServicePage({ service }: { service: Service }) {
-  const related = projects.filter((project) => service.related.includes(project.slug));
+export function ServicePage({ service: base }: { service: Service }) {
+  const t = useCopy();
+  const lang = useLang();
+  const service = getServices(lang).find((item) => item.slug === base.slug) ?? base;
+  const related = getProjects(lang).filter((project) => service.related.includes(project.slug));
+  const [faqFirst, faqSecond] = t.service.faqTitle;
   return (
     <main>
       <section className="page-hero">
-        <Breadcrumbs items={[{ name: "Servicios", href: "/servicios" }, { name: service.name }]} />
-        <span className="eyebrow text-primary">Diseño con intención / {service.number}</span>
+        <Breadcrumbs
+          items={[
+            { name: t.nav.services, href: localizePath("/servicios", lang) },
+            { name: service.name },
+          ]}
+        />
+        <span className="eyebrow text-primary">
+          {t.service.eyebrow} / {service.number}
+        </span>
         <h1 className="page-title mt-5">
           {service.name}
           <span className="text-primary">.</span>
         </h1>
         <p className="page-intro">{service.intro}</p>
-        <WhatsAppButton label="Contame tu idea" />
+        <WhatsAppButton label={t.service.cta} />
         <SampleNote />
       </section>
       <section className="section">
-        <SectionLabel number="01">El alcance</SectionLabel>
-        <h2 className="display-heading mb-9">Qué podemos hacer.</h2>
+        <SectionLabel number="01">{t.service.scopeLabel}</SectionLabel>
+        <h2 className="display-heading mb-9">{t.service.scopeTitle}</h2>
         <ul className="included-list">
           {service.included.map((item) => (
             <li key={item}>
@@ -389,18 +412,18 @@ export function ServicePage({ service }: { service: Service }) {
         </ul>
       </section>
       <section className="section">
-        <SectionLabel number="02">El proceso</SectionLabel>
-        <h2 className="display-heading mb-9">De la idea a la realidad.</h2>
-        <ProcessPath steps={process} />
+        <SectionLabel number="02">{t.service.processLabel}</SectionLabel>
+        <h2 className="display-heading mb-9">{t.service.processTitle}</h2>
+        <ProcessPath steps={getProcess(lang)} />
       </section>
       <section className="section">
         <div className="section-heading">
           <div>
-            <SectionLabel number="03">Trabajos relacionados</SectionLabel>
-            <h2>Diseño en acción.</h2>
+            <SectionLabel number="03">{t.service.relatedLabel}</SectionLabel>
+            <h2>{t.service.relatedTitle}</h2>
           </div>
-          <a className="inline-link" href="/trabajos">
-            Todos los trabajos <ArrowUpRight size={16} />
+          <a className="inline-link" href={localizePath("/trabajos", lang)}>
+            {t.service.allWorks} <ArrowUpRight size={16} />
           </a>
         </div>
         {service.slug === webServiceSlug ? (
@@ -414,14 +437,14 @@ export function ServicePage({ service }: { service: Service }) {
       </section>
       <section className="section faq-layout">
         <div>
-          <SectionLabel number="04">Preguntas frecuentes</SectionLabel>
+          <SectionLabel number="04">{t.service.faqLabel}</SectionLabel>
           <h2 className="display-heading">
-            Sin dudas.
+            {faqFirst}
             <br />
-            Sin vueltas.
+            {faqSecond}
           </h2>
         </div>
-        <Faqs items={serviceFaqs(service)} />
+        <Faqs items={getServiceFaqs(service.slug, lang)} />
       </section>
       <FinalCta />
     </main>

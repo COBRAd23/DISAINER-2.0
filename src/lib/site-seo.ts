@@ -1,3 +1,5 @@
+import { langFromPath, localizePath, toSpanishPath } from "@/lib/i18n";
+
 export const SITE_URL = "https://iamdisainer.com";
 
 // Poné esto en true cuando exista public/og-image.jpg (1200 x 630)
@@ -16,10 +18,16 @@ export function pageHead(
   crumbs: { name: string; path: string }[] = [],
 ) {
   const url = absoluteUrl(path);
+  // El idioma sale de la dirección (/en/... es inglés). Cada página avisa a Google cuál es su par.
+  const lang = langFromPath(path);
+  const esPath = toSpanishPath(path);
+  const enPath = localizePath(esPath, "en");
 
   return {
     meta: [
       { title },
+      { property: "og:locale", content: lang === "en" ? "en_US" : "es_AR" },
+      { property: "og:locale:alternate", content: lang === "en" ? "es_AR" : "en_US" },
       { name: "description", content: description },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
@@ -36,7 +44,12 @@ export function pageHead(
           ]
         : []),
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      { rel: "alternate", hrefLang: "es", href: absoluteUrl(esPath) },
+      { rel: "alternate", hrefLang: "en", href: absoluteUrl(enPath) },
+      { rel: "alternate", hrefLang: "x-default", href: absoluteUrl(esPath) },
+    ],
     scripts: crumbs.length
       ? [
           {

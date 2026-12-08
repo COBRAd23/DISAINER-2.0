@@ -414,8 +414,8 @@ export const services = [
 ];
 export type Service = (typeof services)[number];
 
-// Preguntas frecuentes (tomadas de la web anterior de DISAINER).
-const faqs = {
+// Preguntas frecuentes (tomadas de la web anterior de DISAINER). Su traducción está en content-en.ts.
+export const faqs = {
   proceso: {
     question: "¿Cómo es el proceso de trabajo una vez que contrato el servicio?",
     answer:
@@ -457,9 +457,11 @@ const faqs = {
   },
 };
 
-export const homeFaqs = [faqs.proceso, faqs.tiempo, faqs.pagos, faqs.metodos];
+export type FaqKey = keyof typeof faqs;
+export const homeFaqKeys: FaqKey[] = ["proceso", "tiempo", "pagos", "metodos"];
+export const homeFaqs = homeFaqKeys.map((key) => faqs[key]);
 
-const serviceFaqKeys: Record<string, (keyof typeof faqs)[]> = {
+export const serviceFaqKeys: Record<string, FaqKey[]> = {
   "diseno-grafico": ["formatos", "impresion", "ajustes"],
   branding: ["tiempo", "logoBorroso", "ajustes"],
   "diseno-web": ["proceso", "tiempo", "ajustes"],
@@ -474,7 +476,10 @@ export const process = [
   { name: "Lanzamos", description: "Todo listo para salir. Entregables y próximos pasos." },
 ];
 
+export function serviceFaqKeysFor(slug: string): FaqKey[] {
+  return serviceFaqKeys[slug] ?? ["proceso", "tiempo", "ajustes"];
+}
+
 export function serviceFaqs(service: Service) {
-  const keys = serviceFaqKeys[service.slug] ?? ["proceso", "tiempo", "ajustes"];
-  return keys.map((key) => faqs[key]);
+  return serviceFaqKeysFor(service.slug).map((key) => faqs[key]);
 }

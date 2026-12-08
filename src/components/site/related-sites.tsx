@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { RelatedTiles, type TileItem } from "@/components/site/related";
 import { clipValue, easeInOutCubic, InkTween, radialFrontPath } from "@/lib/ink-front";
-import { webProjects, type WebProject } from "@/lib/web-projects";
+import { useCopy } from "@/lib/copy";
+import { useLang } from "@/lib/i18n";
+import { getWebProjects } from "@/lib/localized";
+import type { WebProject } from "@/lib/web-projects";
 
 const hidden = "inset(0 100% 0 0)";
 
@@ -17,6 +20,7 @@ function SiteViewer({
   origin: { x: number; y: number };
   onClose: () => void;
 }) {
+  const t = useCopy();
   const overlayRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const tween = useRef<InkTween | null>(null);
@@ -71,7 +75,7 @@ function SiteViewer({
       className={`site-viewer${shown ? " is-visible" : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label={shown ? `Sitio web de ${shown.name}` : "Sitio web"}
+      aria-label={shown ? t.sites.dialog(shown.name) : t.sites.dialogEmpty}
       aria-hidden={shown ? undefined : true}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -89,13 +93,13 @@ function SiteViewer({
               {shown.url}
             </span>
             <a className="site-viewer-open" href={shown.url} target="_blank" rel="noopener">
-              Abrir en pestaña nueva <ArrowUpRight size={15} aria-hidden="true" />
+              {t.sites.openTab} <ArrowUpRight size={15} aria-hidden="true" />
             </a>
             <button
               type="button"
               className="site-viewer-close"
               ref={closeRef}
-              aria-label="Cerrar"
+              aria-label={t.sites.close}
               onClick={onClose}
             >
               <X size={20} aria-hidden="true" />
@@ -103,15 +107,12 @@ function SiteViewer({
           </div>
           <iframe
             className="site-viewer-frame"
-            title={`Sitio web de ${shown.name}`}
+            title={t.sites.dialog(shown.name)}
             src={shown.url}
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             referrerPolicy="strict-origin-when-cross-origin"
           />
-          <p className="site-viewer-note">
-            Es el sitio real: podés navegarlo desde acá. Si algo no se ve bien en esta ventana,
-            abrilo en una pestaña nueva.
-          </p>
+          <p className="site-viewer-note">{t.sites.note}</p>
         </div>
       )}
     </div>
@@ -121,13 +122,15 @@ function SiteViewer({
 // Sitios web (en la página de Diseño web y en Trabajos): tarjetas con la tinta del hero (descubren la
 // portada del sitio) y, al hacer clic, la ventana con el sitio.
 export function RelatedSites({
-  sites = webProjects,
+  sites: given,
   heading = "h3",
 }: {
   sites?: WebProject[];
   /** Nivel del título de cada tarjeta. */
   heading?: "h2" | "h3";
 }) {
+  const lang = useLang();
+  const sites = given ?? getWebProjects(lang);
   const [current, setCurrent] = useState<WebProject | null>(null);
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const opener = useRef<HTMLElement | null>(null);

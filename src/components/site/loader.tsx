@@ -20,7 +20,7 @@ export const loaderLogo = { src: "/images/logo.png", width: 2925, height: 761 };
  * Si corresponde, marca <html> con la clase "is-loading" (el CSS muestra la pantalla de carga).
  * Por si el JS del sitio no llegara a correr, a los 12 s la saca igual.
  */
-export const loaderHeadScript = `(function(){try{if(location.pathname!=="/")return;if(sessionStorage.getItem("${loaderSeenKey}"))return;if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var d=document.documentElement;d.classList.add("is-loading");setTimeout(function(){d.classList.remove("is-loading")},12000)}catch(e){}})();`;
+export const loaderHeadScript = `(function(){try{var p=location.pathname.replace(/\\/+$/,"");if(p!==""&&p!=="/en")return;if(sessionStorage.getItem("${loaderSeenKey}"))return;if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;var d=document.documentElement;d.classList.add("is-loading");setTimeout(function(){d.classList.remove("is-loading")},12000)}catch(e){}})();`;
 
 type Phase = "appear" | "fill" | "hold" | "spread";
 
