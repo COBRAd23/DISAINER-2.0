@@ -1,0 +1,9 @@
+# Netlify: cómo se construye y publica la web (cada git push a main publica solo).
+# NITRO_PRESET=netlify arma el servidor para Netlify (en vite.config.ts el preset por defecto es Cloudflare).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NITRO_PRESET = "netlify"

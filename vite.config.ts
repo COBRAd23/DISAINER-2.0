@@ -20,7 +20,8 @@ export default defineConfig(({ command }) => {
     }),
   ];
 
-  // Solo en el build: genera la salida para Cloudflare (carpeta .output).
+  // Solo en el build: arma el servidor. Por defecto para Cloudflare (carpeta .output); en Netlify,
+  // netlify.toml pone NITRO_PRESET=netlify y la salida va a dist + .netlify/functions-internal.
   if (command === "build") {
     plugins.push(nitro({ defaultPreset: "cloudflare-module" }));
   }
