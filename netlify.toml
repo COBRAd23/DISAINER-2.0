@@ -7,3 +7,5 @@
 [build.environment]
   NODE_VERSION = "22"
   NITRO_PRESET = "netlify"
+  # Instala sin package-lock: --legacy-peer-deps evita un error de npm con las dependencias "peer".
+  NPM_FLAGS = "--legacy-peer-deps"
