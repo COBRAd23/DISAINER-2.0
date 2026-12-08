@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   ArrowUpRight,
@@ -8,6 +9,7 @@ import {
 } from "@/components/site/content";
 import { projects } from "@/lib/site-data";
 import { pageHead } from "@/lib/site-seo";
+import { useScrollReveal } from "@/lib/use-scroll-reveal";
 export const Route = createFileRoute("/trabajos_/$slug")({
   loader: ({ params }) => {
     const index = projects.findIndex((project) => project.slug === params.slug);
@@ -40,6 +42,11 @@ export const Route = createFileRoute("/trabajos_/$slug")({
 });
 function ProjectPage() {
   const { project, next } = Route.useLoaderData();
+  const galleryRef = useRef<HTMLDivElement>(null);
+  // La opinión del cliente (no todos los proyectos la tienen)
+  const testimonial = "testimonial" in project ? project.testimonial : undefined;
+  // Las fotos aparecen con el scroll; las que van de a dos salen una tras otra
+  useScrollReveal(galleryRef, "img", (i) => (i > 0 && i % 2 === 0 ? 130 : 0), project.slug);
   return (
     <main>
       <section className="page-hero">
@@ -60,8 +67,9 @@ function ProjectPage() {
         <SampleNote images />
       </section>
       <section className="section">
+        <SectionLabel number="01">El álbum</SectionLabel>
         <h2 className="display-heading mb-9">La identidad, en detalle.</h2>
-        <div className="case-gallery">
+        <div className="case-gallery" ref={galleryRef}>
           {["cover", ...project.gallery].map((image, i) => (
             <img
               key={image}
@@ -73,6 +81,41 @@ function ProjectPage() {
             />
           ))}
         </div>
+      </section>
+      {/* Después del álbum: la historia del proyecto y la opinión del cliente */}
+      <section className="section case-overview">
+        <div>
+          <SectionLabel number="02">Descripción general</SectionLabel>
+        </div>
+        <div className="case-story">
+          <h2 className="case-name">{project.title}</h2>
+          {project.overview.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+          <h3 className="case-included-title">Este proyecto incluye:</h3>
+          <ul className="case-included">
+            {project.included.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+        {testimonial && (
+          <figure className="case-testimonial">
+            <p className="case-stars" role="img" aria-label="5 de 5 estrellas">
+              ★★★★★
+            </p>
+            <blockquote>“{testimonial.quote}”</blockquote>
+            <figcaption>
+              <span>
+                <strong>{testimonial.author}</strong>
+                <span>{testimonial.role}</span>
+              </span>
+              {testimonial.photo && (
+                <img src={testimonial.photo} alt="" width={240} height={240} loading="lazy" />
+              )}
+            </figcaption>
+          </figure>
+        )}
       </section>
       {next && (
         <section className="section next-project">

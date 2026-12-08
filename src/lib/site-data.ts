@@ -26,9 +26,10 @@ export const projects = [
     metaDescription:
       "Branding e identidad visual para ALES Restaurant: logotipo, tipografía, paleta, menús, cartelería y redes. Diseño estratégico de Agustín González Lartigue.",
     overview: [
-      "La identidad de ALĒS se centró en capturar la esencia de una cocina auténtica y de autor. El nombre nace de la unión de los nombres de sus dueños, Alejandro y Esteban, y le da al proyecto un alma personal desde el origen.",
-      "El desafío fue crear una marca que conviviera con texturas industriales, como el ladrillo a la vista, y con la calidez del fuego. Para lograrlo diseñé una tipografía condensada y elegante, con un detalle distintivo en la “Ē”. La paleta de tonos terrosos, terracota y crema evoca los ingredientes naturales y el ambiente acogedor del restaurante.",
-      "El resultado es una marca de autor que equilibra la robustez industrial con la sofisticación culinaria, pensada para perdurar y destacar en un mercado competitivo.",
+      "El desarrollo de la identidad para ALĒS se centró en capturar la esencia de una cocina auténtica y de autor. El nombre nace de una unión significativa: la combinación de los nombres de sus dueños, Alejandro y Esteban, dotando al proyecto de un alma personal desde su origen.",
+      "El desafío fue crear una marca que conviviera armoniosamente con texturas industriales —como el ladrillo a la vista— y la calidez del fuego. Para lograrlo, diseñé una tipografía condensada y elegante con un detalle distintivo en la “Ē”, aportando un carácter único y memorable.",
+      "La paleta de colores, compuesta por tonos terrosos, terracota y crema, busca evocar los ingredientes naturales y el ambiente acogedor del restaurante. Esta propuesta visual no solo define el espacio físico, sino que eleva la percepción del plato antes de ser probado.",
+      "Resultado: una marca con identidad de autor que equilibra la robustez industrial con la sofisticación culinaria, diseñada para perdurar y destacar en un mercado competitivo.",
     ],
     included: [
       "Diseño de logotipo principal e isotipo",
@@ -43,6 +44,7 @@ export const projects = [
       quote:
         "Excelente profesional. Logró una estética de vanguardia que potenció nuestra marca de inmediato.",
       author: "Esteban Cerezo",
+      photo: "/images/avatars/ceresteban.webp",
       role: "Dueño",
     },
   },
@@ -73,6 +75,7 @@ export const projects = [
       quote:
         "Excelente visión y ejecución. El trabajo de Agustín elevó nuestra comunicación visual con resultados que impactan.",
       author: "Ann Conturbi",
+      photo: "/images/avatars/ann.webp",
       role: "Organizadora",
     },
   },
@@ -88,8 +91,8 @@ export const projects = [
     metaDescription:
       "Identidad visual para Hierro Negro, taller de herrería artesanal: logotipo, redes, flyers, remeras, calcos y gráfica vehicular. Diseño de Agustín González Lartigue.",
     overview: [
-      "Identidad visual para un taller de herrería artesanal, con una estética fuerte, moderna y de carácter urbano. El objetivo fue construir una imagen sólida y distintiva, capaz de transmitir potencia, estilo y personalidad con una propuesta gráfica contundente.",
-      "La identidad se basa en un logotipo de líneas firmes y tipografía bold, con una paleta en negro, blanco y acentos naranjas y metálicos. El sistema se completa con patrones geométricos, composiciones dinámicas y mockups que muestran la marca aplicada en soportes digitales y físicos, pensado para destacar en el sector de la arquitectura y la decoración.",
+      "Es un proyecto de identidad visual desarrollado para una marca con una estética fuerte, moderna y de carácter urbano. El objetivo fue construir una imagen sólida y distintiva, capaz de transmitir potencia, estilo y personalidad a través de una propuesta gráfica contundente.",
+      "La identidad se basa en un logotipo de líneas firmes y tipografía bold, acompañado por una paleta cromática en negro, blanco y acentos en tonos naranjas y metálicos, evocando energía, resistencia e impacto visual. El sistema gráfico se complementa con patrones geométricos, composiciones dinámicas y mockups que muestran la marca aplicada en soportes digitales y físicos.",
     ],
     included: [
       "Diseño de logotipo principal e isotipo",
@@ -97,12 +100,12 @@ export const projects = [
       "Construcción del universo visual de la marca",
       "Aplicaciones en redes sociales",
       "Mockups de packaging, etiquetas y piezas promocionales",
-      "Flyers, remeras, calcos y gráfica vehicular",
     ],
     testimonial: {
       quote:
         "Transferencia fluida, diseño, conceptos claros y el equipo realmente comprendió a nuestros deseos.",
       author: "Marcos Montero",
+      photo: "/images/avatars/marcosmontero.webp",
       role: "Dueño",
     },
   },
@@ -132,6 +135,7 @@ export const projects = [
       quote:
         "Agustín logró plasmar la esencia de Kamala con una sensibilidad única. Un diseño impecable que transmite exactamente lo que somos.",
       author: "Ana Paula",
+      photo: "/images/avatars/anapaula.webp",
       role: "Dueña",
     },
   },
@@ -160,6 +164,7 @@ export const projects = [
       quote:
         "Diseño con estilo y precisión; Agustín entendió perfectamente lo que Laurel necesitaba para destacar.",
       author: "Mariana",
+      photo: "/images/avatars/mariana.webp",
       role: "Dueña",
     },
   },
@@ -189,6 +194,7 @@ export const projects = [
       quote:
         "Agustín logró una identidad que transmite confianza y modernidad. El rediseño de El Nuevo Mucamo fue un éxito total.",
       author: "Laura",
+      photo: "/images/avatars/laura.webp",
       role: "Dueña",
     },
   },
@@ -218,6 +224,7 @@ export const projects = [
       quote:
         "Diseño impecable y profesionalismo. Captó la esencia de mi marca y la llevó al siguiente nivel.",
       author: "Nico Saya",
+      photo: "/images/avatars/nicosaya.webp",
       role: "Bartender",
     },
   },
@@ -249,6 +256,7 @@ export const projects = [
       quote:
         "Un antes y un después para nuestra marca. Captó la esencia del negocio y la tradujo en un diseño impecable.",
       author: "Horacio Musso",
+      photo: "/images/avatars/horacio.webp",
       role: "Dueño",
     },
   },
@@ -278,6 +286,7 @@ export const projects = [
       quote:
         "Un aliado estratégico clave. Su trabajo capturó nuestra esencia con una modernidad y claridad asombrosas.",
       author: "Ana Clara Flores Arrieta",
+      photo: "/images/avatars/claraflores.webp",
       role: "Fundadora",
     },
   },

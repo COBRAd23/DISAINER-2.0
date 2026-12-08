@@ -33,9 +33,9 @@ function Work() {
           {`Portfolio / ${String(projects.length + webProjects.length).padStart(2, "0")} proyectos`}
         </SectionLabel>
         <h1 className="page-title">
-          Cada marca,
+          Tu Marca,
           <br />
-          un mundo<span className="text-primary">.</span>
+          Un Mundo<span className="text-primary">.</span>
         </h1>
         <p className="page-intro">
           Identidades, ideas y experiencias digitales. Una selección de trabajos con mirada propia.

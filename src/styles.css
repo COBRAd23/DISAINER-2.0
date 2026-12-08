@@ -1560,6 +1560,121 @@
 .case-gallery img:last-child:nth-child(even) {
   grid-column: 1 / -1;
 }
+/* Las fotos del álbum aparecen con el scroll (use-scroll-reveal.ts): suben un poco y se descubren de
+   abajo hacia arriba */
+.case-gallery.is-armed img {
+  opacity: 0;
+  transform: translateY(64px);
+  clip-path: inset(100% 0 0 0);
+  transition:
+    opacity 0.7s ease,
+    transform 1.2s cubic-bezier(0.19, 1, 0.22, 1),
+    clip-path 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.case-gallery.is-armed img.is-in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 0 0);
+}
+/* Descripción general del proyecto: título a la izquierda, la historia al medio y la opinión del cliente
+   a la derecha */
+.case-overview {
+  display: grid;
+  grid-template-columns: 0.8fr 2fr 1.1fr;
+  gap: clamp(30px, 4vw, 90px);
+  align-items: start;
+}
+.case-name {
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 1.5vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  margin-bottom: 1.2em;
+}
+.case-story > p {
+  color: var(--muted-foreground);
+  font-size: clamp(14px, 1.05vw, 19px);
+  line-height: 1.75;
+  margin-bottom: 1.3em;
+}
+.case-included-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 1.1vw, 1.35rem);
+  font-weight: 800;
+  margin: 2.2em 0 1em;
+}
+.case-included {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.case-included li {
+  display: flex;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: clamp(14px, 1vw, 18px);
+}
+.case-included li::before {
+  content: "↗";
+  color: var(--muted-foreground);
+}
+.case-testimonial {
+  margin: 0;
+  text-align: right;
+}
+.case-stars {
+  font-size: clamp(16px, 1.2vw, 22px);
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+.case-testimonial blockquote {
+  margin: 1.1em 0 1.4em;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.35vw, 1.7rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.case-testimonial figcaption {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+}
+.case-testimonial figcaption strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+.case-testimonial figcaption span span {
+  color: var(--muted-foreground);
+  font-size: clamp(12px, 0.85vw, 15px);
+}
+.case-testimonial img {
+  width: clamp(52px, 4vw, 72px);
+  height: clamp(52px, 4vw, 72px);
+  border-radius: 50%;
+  object-fit: cover;
+  filter: grayscale(1);
+  border: 1.5px solid var(--ink);
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .case-overview {
+    grid-template-columns: 1fr 2fr;
+  }
+  .case-testimonial {
+    grid-column: 2;
+    text-align: left;
+  }
+  .case-testimonial figcaption {
+    justify-content: flex-start;
+    flex-direction: row-reverse;
+  }
+}
 /* Siguiente proyecto, al pie de cada caso */
 .next-project {
   display: flex;
@@ -2338,6 +2453,16 @@
   }
   .case-gallery {
     grid-template-columns: 1fr;
+  }
+  .case-overview {
+    grid-template-columns: 1fr;
+  }
+  .case-testimonial {
+    text-align: left;
+  }
+  .case-testimonial figcaption {
+    justify-content: flex-start;
+    flex-direction: row-reverse;
   }
   .next-project {
     flex-direction: column;
