@@ -1701,8 +1701,9 @@
     grid-column: 2;
     text-align: left;
   }
+  /* Foto a la izquierda y después el nombre (con row-reverse, "flex-end" es el borde izquierdo) */
   .case-testimonial figcaption {
-    justify-content: flex-start;
+    justify-content: flex-end;
     flex-direction: row-reverse;
   }
 }
@@ -2491,8 +2492,9 @@
   .case-testimonial {
     text-align: left;
   }
+  /* Foto a la izquierda y después el nombre (con row-reverse, "flex-end" es el borde izquierdo) */
   .case-testimonial figcaption {
-    justify-content: flex-start;
+    justify-content: flex-end;
     flex-direction: row-reverse;
   }
   .next-project {
