@@ -2,9 +2,12 @@ import { langFromPath, localizePath, toSpanishPath } from "@/lib/i18n";
 
 export const SITE_URL = "https://iamdisainer.com";
 
-// Poné esto en true cuando exista public/og-image.jpg (1200 x 630)
-const OG_IMAGE_READY: boolean = false;
-const OG_IMAGE_PATH = "/og-image.jpg";
+// Imagen que se ve al compartir un link (WhatsApp, LinkedIn, etc.): 1200 x 630, una por idioma.
+const OG_IMAGE_READY: boolean = true;
+const OG_IMAGE = {
+  es: { path: "/og-image.jpg", alt: "DISAINER: busto de mármol y la frase «Diseñar es decidir. Lo demás sobra.»" },
+  en: { path: "/og-image-en.jpg", alt: "DISAINER: marble bust and the line “Design is deciding. The rest is noise.”" },
+} as const;
 
 export function absoluteUrl(path: string) {
   if (/^https?:\/\//.test(path)) return path;
@@ -22,6 +25,7 @@ export function pageHead(
   const lang = langFromPath(path);
   const esPath = toSpanishPath(path);
   const enPath = localizePath(esPath, "en");
+  const og = OG_IMAGE[lang];
 
   return {
     meta: [
@@ -36,11 +40,12 @@ export function pageHead(
       { name: "twitter:card", content: "summary_large_image" },
       ...(OG_IMAGE_READY
         ? [
-            { property: "og:image", content: absoluteUrl(OG_IMAGE_PATH) },
+            { property: "og:image", content: absoluteUrl(og.path) },
             { property: "og:image:width", content: "1200" },
             { property: "og:image:height", content: "630" },
-            { property: "og:image:alt", content: title },
-            { name: "twitter:image", content: absoluteUrl(OG_IMAGE_PATH) },
+            { property: "og:image:alt", content: og.alt },
+            { name: "twitter:image", content: absoluteUrl(og.path) },
+            { name: "twitter:image:alt", content: og.alt },
           ]
         : []),
     ],

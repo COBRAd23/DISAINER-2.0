@@ -193,3 +193,17 @@ describe("SEO", () => {
     });
   });
 });
+
+describe("imagen para compartir", () => {
+  it("cada idioma usa su imagen de 1200 x 630, y el archivo existe", () => {
+    const es = pageHead("t", "d", "/contacto");
+    const en = pageHead("t", "d", "/en/contact");
+    expect(es.meta).toContainEqual({ property: "og:image", content: "https://iamdisainer.com/og-image.jpg" });
+    expect(en.meta).toContainEqual({ property: "og:image", content: "https://iamdisainer.com/og-image-en.jpg" });
+    expect(en.meta).toContainEqual({ name: "twitter:image", content: "https://iamdisainer.com/og-image-en.jpg" });
+    for (const file of ["og-image.jpg", "og-image-en.jpg"]) {
+      const bytes = readFileSync(resolve(__dirname, "../../public", file));
+      expect(bytes.subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8])); // es un JPG
+    }
+  });
+});
