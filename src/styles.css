@@ -2716,8 +2716,8 @@
 
 /* ───────── Pantalla de carga ─────────
    Oculta salvo que el script del <head> marque <html class="is-loading"> (solo al entrar por el home,
-   una vez por visita). Sobre el beige, la burbuja del llamado final es de vidrio y se llena de tinta
-   (WebGL); llena, explota en beige: una mancha crece desde la burbuja y deja ver el home. */
+   una vez por visita). Sobre el beige, la burbuja del llamado final es un molde invisible que se llena
+   de tinta (WebGL); llena, explota en beige: una mancha crece desde la burbuja y deja ver el home. */
 .site-loader {
   display: none;
 }
@@ -2759,17 +2759,15 @@ html.is-loading .site-loader {
   height: 7%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgb(10 10 10 / 0.26), rgb(10 10 10 / 0));
+  /* Aparece a medida que se llena (el JS actualiza --loader-fill de 0 a 1) */
+  opacity: var(--loader-fill, 0);
 }
-/* Respaldo sin WebGL: un círculo de vidrio que se llena de tinta (el JS le da forma al líquido) */
+/* Respaldo sin WebGL: un círculo invisible que se llena de tinta (el JS le da forma al líquido) */
 .loader-glass {
   position: absolute;
   inset: 20%;
   border-radius: 50%;
   overflow: hidden;
-  background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 30%);
-  box-shadow:
-    inset 0 0 0 2px rgb(10 10 10 / 0.12),
-    inset 0 -18px 40px rgb(10 10 10 / 0.12);
 }
 .loader-fill {
   position: absolute;

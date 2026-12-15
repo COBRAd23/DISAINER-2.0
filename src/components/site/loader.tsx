@@ -32,14 +32,15 @@ const loadImage = (src: string) =>
 /**
  * Pantalla de carga.
  *
- *  1) Sobre el beige aparece la burbuja del llamado final, pero de vidrio y vacía. Se mueve como
- *     siempre: se deforma sola, despacio.
- *  2) Se va llenando de tinta negra a medida que carga el home (fuentes e imágenes del hero): el nivel
- *     sube con olas y un vaivén de costado, más agitado al principio. Llena, es la burbuja negra.
+ *  1) Solo el beige.
+ *  2) La burbuja del llamado final es un molde invisible que se va llenando de tinta negra a medida
+ *     que carga el home (fuentes e imágenes del hero): el nivel sube con olas y un vaivén de costado,
+ *     más agitado al principio, y la silueta se va formando con el líquido. Llena, es la burbuja negra,
+ *     que se deforma sola como siempre.
  *  3) Explota en beige: desde la burbuja crece suave una mancha de borde blando que es un agujero en
  *     la pantalla de carga, y por ahí se ve el home con su fondo, hasta que queda todo a la vista.
  *
- * Sin WebGL, una burbuja de CSS hace lo mismo: un círculo de vidrio que se llena con la misma
+ * Sin WebGL, una burbuja de CSS hace lo mismo: un círculo invisible que se llena con la misma
  * superficie de líquido.
  *
  * El HTML viene siempre del servidor pero está oculto: solo se ve si el script del <head> marcó
@@ -112,6 +113,8 @@ export function SiteLoader() {
       const pouring = phase === "fill" && shown < 1 ? 0.45 + 0.55 * (1 - shown) : 0;
       pour = approach(pour, pouring, dt, 260);
       draw?.(now, { mx: 0, my: 0, hover: 0, press: 0, fill: shown >= 1 ? 1.2 : shown, pour });
+      // La sombra de abajo aparece a medida que hay líquido
+      logo.style.setProperty("--loader-fill", String(Math.min(1, shown * 1.4)));
       if (phase === "appear") {
         if (now - start >= loaderTiming.appearMs) phase = "fill";
       } else if (phase === "fill") {
