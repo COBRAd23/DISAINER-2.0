@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { loaderHeadScript, loaderLogo, SiteLoader } from "@/components/site/loader";
+import { loaderHeadScript, SiteLoader } from "@/components/site/loader";
 
 afterEach(() => {
   cleanup();
@@ -16,14 +16,16 @@ describe("pantalla de carga", () => {
     expect(container.querySelector(".site-loader")).toBeNull();
   });
 
-  it("cuando corresponde, el logo es un jarro invisible: solo la capa de tinta, sin base ni texto", () => {
+  it("cuando corresponde, muestra la burbuja que se llena: el lienzo y su respaldo de vidrio, sin texto", () => {
     document.documentElement.classList.add("is-loading");
     const { container } = render(<SiteLoader />);
     const loader = container.querySelector(".site-loader") as HTMLElement;
     expect(loader.getAttribute("aria-hidden")).toBe("true");
-    expect(loader.style.getPropertyValue("--loader-logo")).toContain(loaderLogo.src);
-    const layers = Array.from(loader.querySelectorAll(".loader-logo > span"));
-    expect(layers.map((l) => l.className)).toEqual(["loader-fill"]);
+    const bubble = loader.querySelector(".loader-bubble") as HTMLElement;
+    expect(bubble.querySelector("canvas.loader-canvas")).not.toBeNull();
+    // jsdom no tiene WebGL: queda el respaldo de CSS, un vidrio con su líquido
+    expect(bubble.classList.contains("has-webgl")).toBe(false);
+    expect(bubble.querySelector(".loader-glass > .loader-fill")).not.toBeNull();
     expect(loader.textContent).toBe("");
   });
 

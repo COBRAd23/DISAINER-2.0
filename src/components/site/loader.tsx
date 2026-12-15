@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { heroArt, heroVariants } from "@/lib/hero-data";
 import { radialFrontPath } from "@/lib/ink-front";
+import { approach, createBubbleRenderer } from "@/lib/ink-bubble";
 import {
   easeInOutCubic,
   LiquidSurface,
@@ -10,9 +11,6 @@ import {
   loaderTiming,
   stepProgress,
 } from "@/lib/loader-progress";
-
-/** El logo que se llena de tinta (PNG negro con fondo transparente). */
-export const loaderLogo = { src: "/images/logo.png", width: 2925, height: 761 };
 
 /**
  * Script que va en el <head>, antes de que se pinte nada: decide si hay pantalla de carga.
@@ -34,12 +32,15 @@ const loadImage = (src: string) =>
 /**
  * Pantalla de carga.
  *
- *  1) Solo el beige.
- *  2) El logo es un jarro de vidrio invisible que se llena de tinta, visto de costado: el nivel sube
- *     a medida que carga el home (fuentes e imágenes del hero) y la superficie se mueve con el chorro
- *     que cae, con ondas que van y vuelven y un vaivén de lado a lado. Al llenarse, se calma.
- *  3) Lleno, explota en beige: desde el logo crece suave una mancha de borde blando que es un agujero
- *     en la pantalla de carga, y por ahí se ve el home con su fondo, hasta que queda todo a la vista.
+ *  1) Sobre el beige aparece la burbuja del llamado final, pero de vidrio y vacía. Se mueve como
+ *     siempre: se deforma sola, despacio.
+ *  2) Se va llenando de tinta negra a medida que carga el home (fuentes e imágenes del hero): el nivel
+ *     sube con olas y un vaivén de costado, más agitado al principio. Llena, es la burbuja negra.
+ *  3) Explota en beige: desde la burbuja crece suave una mancha de borde blando que es un agujero en
+ *     la pantalla de carga, y por ahí se ve el home con su fondo, hasta que queda todo a la vista.
+ *
+ * Sin WebGL, una burbuja de CSS hace lo mismo: un círculo de vidrio que se llena con la misma
+ * superficie de líquido.
  *
  * El HTML viene siempre del servidor pero está oculto: solo se ve si el script del <head> marcó
  * <html class="is-loading">. Así aparece desde el primer cuadro, antes de que cargue el JS.
@@ -50,13 +51,15 @@ export function SiteLoader() {
   const rootRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const liquidRef = useRef<HTMLSpanElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const html = document.documentElement;
     const root = rootRef.current;
     const logo = logoRef.current;
     const liquid = liquidRef.current;
-    if (!root || !logo || !liquid) return;
+    const canvas = canvasRef.current;
+    if (!root || !logo || !liquid || !canvas) return;
     if (!html.classList.contains("is-loading")) {
       setDone(true);
       return;
@@ -76,14 +79,10 @@ export function SiteLoader() {
     for (const task of tasks) task.finally(() => (loaded += 1));
 
     const surface = new LiquidSurface();
-
-    // El llenado arranca cuando la máscara del logo está lista (o a los 700 ms, lo que pase primero).
-    let readyAt = 0;
-    const ready = () => {
-      if (!readyAt) readyAt = performance.now();
-    };
-    loadImage(loaderLogo.src).then(ready);
-    const readyTimer = window.setTimeout(ready, 700);
+    // La burbuja en WebGL; si no hay, queda la de CSS (que usa "surface" para su líquido)
+    const draw = createBubbleRenderer(canvas);
+    if (draw) logo.classList.add("has-webgl");
+    let pour = 0;
 
     let phase: Phase = "appear";
     let shown = 0;
@@ -109,15 +108,20 @@ export function SiteLoader() {
       raf = 0;
       const dt = Math.min(now - last, 64);
       last = now;
+      // Mientras entra líquido se agita (más al principio, menos al final); lleno, se calma de a poco
+      const pouring = phase === "fill" && shown < 1 ? 0.45 + 0.55 * (1 - shown) : 0;
+      pour = approach(pour, pouring, dt, 260);
+      draw?.(now, { mx: 0, my: 0, hover: 0, press: 0, fill: shown >= 1 ? 1.2 : shown, pour });
       if (phase === "appear") {
-        if (readyAt && now - readyAt >= loaderTiming.appearMs) phase = "fill";
+        if (now - start >= loaderTiming.appearMs) phase = "fill";
       } else if (phase === "fill") {
         const target = loaderTarget(loaded / tasks.length, now - start);
         shown = stepProgress(shown, target, dt);
-        // Mientras entra líquido, el chorro agita la superficie (más al principio, menos al final)
-        surface.step(dt, shown < 1 ? 0.45 + 0.55 * (1 - shown) : 0);
-        const d = liquidPath(liquid.clientWidth, liquid.clientHeight, shown, surface);
-        liquid.style.clipPath = d ? `path('${d}')` : "inset(100% 0 0 0)";
+        if (!draw) {
+          surface.step(dt, pouring);
+          const d = liquidPath(liquid.clientWidth, liquid.clientHeight, shown, surface);
+          liquid.style.clipPath = d ? `path('${d}')` : "inset(100% 0 0 0)";
+        }
         if (shown >= 1) {
           liquid.style.clipPath = "none";
           phase = "hold";
@@ -150,23 +154,19 @@ export function SiteLoader() {
     };
     raf = requestAnimationFrame(frame);
 
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(readyTimer);
-    };
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   if (done) return null;
   return (
-    <div
-      ref={rootRef}
-      className="site-loader"
-      aria-hidden="true"
-      style={{ ["--loader-logo" as string]: `url("${loaderLogo.src}")` }}
-    >
+    <div ref={rootRef} className="site-loader" aria-hidden="true">
       <div className="loader-panel">
-        <div ref={logoRef} className="loader-logo">
-          <span ref={liquidRef} className="loader-fill" />
+        <div ref={logoRef} className="loader-bubble">
+          <span className="loader-shadow" />
+          <span className="loader-glass">
+            <span ref={liquidRef} className="loader-fill" />
+          </span>
+          <canvas ref={canvasRef} className="loader-canvas" />
         </div>
       </div>
     </div>
