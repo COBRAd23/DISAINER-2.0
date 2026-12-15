@@ -341,6 +341,11 @@ export class InkEngine {
     this.lastMove = now;
   }
 
+  /** El dedo se levantó: el próximo toque arranca de cero, sin trazo desde el punto anterior. */
+  release() {
+    this.hasPointer = false;
+  }
+
   clear() {
     this.u.fill(0);
     this.v.fill(0);

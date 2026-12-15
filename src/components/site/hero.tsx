@@ -47,8 +47,8 @@ export function HeroStage() {
 
     const engine = new InkEngine(view);
     const mobileQuery = window.matchMedia("(max-width: 760px)");
-    // En pantallas táctiles no hay mouse: la tinta se mueve sola (y también sigue al dedo).
-    const auto = window.matchMedia("(pointer: coarse)").matches;
+    // En pantallas táctiles el dedo hace de cursor: la tinta sigue al dedo mientras se desliza
+    // (también mientras la página se mueve con el scroll) y no aparece sola.
     const total = heroVariants.length;
 
     let cancelled = false;
@@ -70,7 +70,6 @@ export function HeroStage() {
     let stageHeight = 0;
     let index = -1;
     let lastActivity = -1e9;
-    let manualUntil = 0;
     let lastSwitch = 0;
     // Detalle del fluido pedido; en celular se usa menos para cuidar la batería.
     let wantedGrid = engine.getConfig().gridWidth;
@@ -113,7 +112,8 @@ export function HeroStage() {
       if (!rect.width || !rect.height) return;
       width = rect.width;
       height = rect.height;
-      stageHeight = Math.min(height, stageRect.height || height);
+      // Lo que se ve del canvas dentro del escenario (en celular el canvas arranca un poco más abajo)
+      stageHeight = Math.min(height, (stageRect.bottom - rect.top) || stageRect.height || height);
       const scale = Math.min(window.devicePixelRatio || 1, 1.5, 2200 / width);
       canvas.width = Math.round(width * scale);
       canvas.height = Math.round(height * scale);
@@ -131,14 +131,6 @@ export function HeroStage() {
     const frame = (t: number) => {
       raf = 0;
       if (cancelled) return;
-      if (auto && visible && active && t > manualUntil) {
-        engine.pointer(
-          width * (0.5 + 0.34 * Math.sin(t * 0.0009)),
-          (stageHeight || height) * (0.5 + 0.3 * Math.sin(t * 0.0013 + 1.3)),
-          t,
-        );
-        if (index < 0) show(0);
-      }
       // Mientras haya tinta, la pieza cambia sola cada tanto.
       if (engine.isAlive && index >= 0 && t - lastSwitch > engine.getConfig().switchMs) {
         show((index + 1) % total);
@@ -147,8 +139,8 @@ export function HeroStage() {
       lastFrame = t;
       engine.setDrift(drift);
       const keep = engine.step(t);
-      // La tinta que ya está sigue viva aunque el hover se haya apagado; la que se mueve sola (táctil) no
-      if ((keep || (auto && active)) && visible && !document.hidden) {
+      // La tinta que ya está sigue viva aunque el hover se haya apagado
+      if (keep && visible && !document.hidden) {
         raf = requestAnimationFrame(frame);
       } else {
         running = false;
@@ -162,25 +154,34 @@ export function HeroStage() {
       raf = requestAnimationFrame(frame);
     };
 
-    const onMove = (event: PointerEvent) => {
+    // Mouse o dedo en (x, y) de la pantalla: ahí va la tinta
+    const moveTo = (x: number, y: number) => {
       if (!active) return;
       // También cuenta el derrame: si el mouse entra en esa franja, la tinta sigue
       const rect = canvas.getBoundingClientRect();
-      if (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      )
-        return;
+      if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
       const now = performance.now();
       // Si la tinta ya se había ido, el trazo nuevo arranca con la pieza siguiente.
       if (!engine.isAlive && now - lastActivity > 700) show(index < 0 ? 0 : (index + 1) % total);
       lastActivity = now;
-      manualUntil = now + 2500;
-      engine.pointer(event.clientX - rect.left, event.clientY - rect.top, now);
+      engine.pointer(x - rect.left, y - rect.top, now);
       wake();
     };
+    const onMove = (event: PointerEvent) => {
+      // El dedo va por los eventos táctiles de abajo, que siguen llegando aunque la página se mueva
+      if (event.pointerType === "touch") return;
+      moveTo(event.clientX, event.clientY);
+    };
+    const onTouchStart = (event: TouchEvent) => {
+      engine.release();
+      const touch = event.touches[0];
+      if (touch) moveTo(touch.clientX, touch.clientY);
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch) moveTo(touch.clientX, touch.clientY);
+    };
+    const onTouchEnd = () => engine.release();
 
     // Activa o apaga el efecto según cuánto del hero queda a la vista (con un margen para que no titile).
     // Al apagarse: no se hace tinta nueva, pero la que ya está sigue unos segundos (y baja con el scroll) y recién
@@ -236,6 +237,10 @@ export function HeroStage() {
     document.addEventListener("visibilitychange", onVisibility);
     mobileQuery.addEventListener("change", layout);
     window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
 
     // Las piezas se bajan después de que la página ya cargó, para no frenar la primera pantalla.
@@ -243,7 +248,6 @@ export function HeroStage() {
       if (cancelled) return;
       const first = sourceAt(0);
       if (first) void loadArt(first);
-      if (auto) wake();
     };
     const idle =
       typeof window.requestIdleCallback === "function"
@@ -270,6 +274,10 @@ export function HeroStage() {
       document.removeEventListener("visibilitychange", onVisibility);
       mobileQuery.removeEventListener("change", layout);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(scrollTick);
       window.clearTimeout(lingerTimer);

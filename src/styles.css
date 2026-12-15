@@ -690,12 +690,20 @@
   .hero-stage {
     --header-h: 80px;
   }
+  /* En celular la pieza baja un poco y la frase sube, para que queden juntas en el centro.
+     La tinta (el canvas) baja lo mismo, así sigue calzando con la imagen. */
   .hero-base {
     object-position: 50% 50%;
+    top: 11%;
+    height: 89%;
+  }
+  .hero-canvas {
+    top: 11%;
+    height: calc(89% + var(--hero-spill));
   }
   .hero-copy {
-    top: auto;
-    bottom: 5svh;
+    top: calc(62% + 22px);
+    bottom: auto;
     left: var(--hero-pad);
     transform: none;
     align-items: flex-start;
